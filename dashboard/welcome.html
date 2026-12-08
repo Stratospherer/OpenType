@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenType · 新手引导</title>
+<link rel="icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/light.css">
+<link rel="stylesheet" href="assets/welcome.css">
+<link rel="stylesheet" href="assets/welcome-stage.css">
+<script>/* 和后台用同一个外观（同一个地址，记在同一处）：?theme= > 上次选的 > 跟系统；后台选了黑白，这里用浅色 */
+(() => { let t = new URLSearchParams(location.search).get('theme');
+  try { t = t || localStorage.getItem('cw-theme'); } catch {}
+  document.documentElement.dataset.theme = t === 'mono' ? 'light' : t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); })();</script>
+</head>
+<body>
+<!-- 新手引导：一步一张卡片。上半是一段循环的小动画（演示怎么做），下半是一个输入框，让你真的试一次；
+     客户端通过 /api/live 告诉页面你按了键、说完了、上屏了，页面跟着动 -->
+<div class="room" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="glow" id="glow"></div><div class="glow core" id="core"></div><div class="grain"></div></div>
+<main class="wel">
+  <header class="top">
+    <nav class="dots" id="dots" aria-label="进度"></nav>
+    <button class="skip" id="close" title="以后在托盘菜单「新手引导」里还能再打开">跳过引导</button>
+  </header>
+  <section class="card glass" id="card"></section>
+  <footer class="foot">
+    <button class="back" id="prev" aria-label="上一步">←</button>
+    <button class="next" id="next">下一步</button>
+  </footer>
+</main>
+<script src="assets/welcome-base.js"></script>
+<script src="assets/welcome-demo.js"></script>
+<script src="assets/welcome-steps.js"></script>
+<script src="assets/welcome-steps2.js"></script>
+<script src="assets/welcome.js"></script>
+</body>
+</html>

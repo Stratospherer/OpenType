@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenType · 后台</title>
+<link rel="icon" href="assets/favicon.ico?v=glass">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/light.css">
+<link rel="stylesheet" href="assets/tl.css">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/fit.css">
+<link rel="stylesheet" href="assets/mono.css">
+<script>/* 先定外观再画，免得闪一下：?theme= > 上次选的 > 跟系统。深色 dark / 浅色 light / 黑白 mono（黑白是在浅色上再铺平：data-look） */
+(() => { let t = new URLSearchParams(location.search).get('theme');
+  try { t = t || localStorage.getItem('cw-theme'); } catch {}
+  t = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const h = document.documentElement; h.dataset.theme = t === 'dark' ? 'dark' : 'light'; if (t === 'mono') h.dataset.look = 'mono'; })();</script>
+<script>/* 窗口大小：只管应用窗口（托盘打开的那种，没有地址栏），浏览器标签页里不动。最大化着的不记、不动 */
+(() => {
+  if (!matchMedia('(display-mode: standalone)').matches) return;          // 应用窗口里是 standalone，标签页里是 browser
+  const KEY = 'cw-win', maxed = () => outerWidth >= screen.availWidth - 4 && outerHeight >= screen.availHeight - 4;
+  let want = null; try { want = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  want = want && want.w >= 360 && want.h >= 300 ? want : { w: 810, h: 680 };
+  const fit = () => { if (!maxed() && (Math.abs(outerWidth - want.w) > 2 || Math.abs(outerHeight - want.h) > 2)) resizeTo(Math.min(want.w, screen.availWidth), Math.min(want.h, screen.availHeight)); };
+  fit(); addEventListener('load', fit, { once: true });
+  let t = 0;
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => {
+    if (maxed()) return;
+    want = { w: outerWidth, h: outerHeight }; try { localStorage.setItem(KEY, JSON.stringify(want)); } catch {}
+  }, 700); });
+})();</script>
+<script>/* 直接双击打开的（file://，只能看）：语音输入开着的话，跳到它的本机服务上，那边能直接改 */
+if (location.protocol === 'file:' && !location.search) {
+  const s = document.createElement('script'); s.src = 'http://127.0.0.1:6017/ping.js';
+  s.onload = () => { if (window.CW_PING) location.replace('http://127.0.0.1:6017/index.html'); };
+  document.head.append(s);
+}</script>
+</head>
+<body data-page="home">
+<div class="room" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="glow" id="glow"></div><div class="glow core" id="core"></div><div class="grain"></div></div>
+<div class="app">
+  <!-- 侧栏：换页面。最底下是引擎状态、设置、深浅色 -->
+  <nav class="side glass" aria-label="页面">
+    <div class="brand"><img class="mark" src="assets/mark-28.png" srcset="assets/mark-28.png 1x, assets/mark-42.png 1.5x, assets/mark-56.png 2x" alt="" aria-hidden="true"><span class="lb">OpenType</span></div>
+    <div class="navs">
+      <button class="nav" data-page="home" data-tip="首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9v10.5h11V9"/></svg><span class="lb">首页</span></button>
+      <button class="nav" data-page="talk" data-tip="说过的话"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg><span class="lb">说过的话</span></button>
+      <button class="nav" data-page="dict" data-tip="热词"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6"/></svg><span class="lb">热词</span><em id="n-words"></em></button>
+      <button class="nav" data-page="styles" id="sv-open" data-tip="整理风格"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h16V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 9.5 6.5 5h11L20 9.5"/><path d="M9.5 13.5h5"/></svg><span class="lb">整理风格</span><em id="n-boxes"></em></button>
+      <button class="nav" data-page="presets" data-tip="改写预设"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/></svg><span class="lb">改写预设</span><em id="n-presets"></em></button>
+    </div>
+    <div class="side-f">
+      <div class="status" id="status" role="status"></div>
+      <div class="side-b">
+        <button class="nav" data-page="settings" data-tip="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lb">设置</span></button>
+        <button class="theme" id="theme" aria-label="换外观" data-tip="换外观">
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+          <svg class="half" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page" id="page">
+    <!-- 首页：四个数 · 近 30 天 · 快捷键 / 现在用的 / 热词 · 最近说的（home.js） -->
+    <section class="home" id="home" aria-label="首页">
+      <header class="pgh"><h2 id="h-title">首页</h2></header>
+      <div class="hs" id="hs"></div>
+      <div class="chart glass">
+        <div class="ch-h"><b>近 30 天</b><span id="ch-sum"></span></div>
+        <div class="ch-plot lightable" id="ch-plot"><svg class="ch-dim" aria-hidden="true"></svg><svg class="ch-lit" aria-hidden="true"></svg></div>
+        <div class="ch-x" id="ch-x" aria-hidden="true"></div>
+      </div>
+      <div class="hc" id="hc"></div>
+      <div class="hr glass">
+        <div class="hr-h"><b>最近说的</b><button class="hr-all" data-go="talk">全部<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <div class="hr-l" id="hr"></div>
+      </div>
+    </section>
+
+    <!-- 说过的话：左边列表 + 时间轴，右边一句话的细节；热词 / 改写预设 / 设置这三页也画在右栏里，只是左边藏起来、右栏铺满 -->
+    <div class="main">
+      <section class="left" aria-label="说过的话">
+        <header class="pgh"><h2>说过的话</h2>
+          <label class="search glass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="搜索说过的话" aria-label="搜索说过的话" autocomplete="off"><kbd>Ctrl K</kbd></label></header>
+        <div class="filters" id="filters"></div>
+        <div class="list-w glass">
+          <div class="list" id="list" role="listbox" aria-label="说过的话" tabindex="0"></div>
+          <!-- 声纹时间轴：一句话一个起伏，按先后排，空着的时间折成一道缝；玻璃框住列表正在看的那段，拖它就往回翻 -->
+          <div class="tl" id="tl">
+            <div class="tl-days" id="tl-days" aria-hidden="true"></div>
+            <div class="tl-track" id="tl-track">
+              <svg class="tl-base" aria-hidden="true"></svg>
+              <svg class="tl-glow lightable" aria-hidden="true"></svg>
+              <div class="tl-scrub glass" id="tl-scrub" role="slider" tabindex="0" aria-label="时间轴：拖动往回翻"></div>
+              <svg class="tl-lit" aria-hidden="true"></svg>
+              <svg class="tl-flowc lightable" aria-hidden="true"></svg>
+              <div class="tl-probe" id="tl-probe" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside class="insp-w glass" aria-label="细节">
+        <button class="x" id="x" aria-label="关上细节"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="insp" id="insp" aria-live="polite"></div>
+      </aside>
+    </div>
+
+    <!-- 整理风格 · 按软件分（styles.js） -->
+    <section class="sv" id="sv" aria-label="整理风格：按软件分" hidden>
+      <div class="sv-h">
+        <div><h2>整理风格<span>按软件分</span></h2>
+          <p>把软件拖进箱子：在那个软件里说话，就按箱子上写的风格整理。没放进箱子的，用默认风格。</p></div>
+      </div>
+      <div class="crates" id="crates" aria-label="整理风格的箱子"></div>
+      <div class="sv-tray glass" id="sv-tray" aria-label="电脑上的软件">
+        <div class="sv-th">
+          <label class="sv-find glass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="sv-q" type="search" placeholder="打字找软件：飞书、code、终端…" aria-label="找软件" autocomplete="off"><kbd>/</kbd></label>
+          <p class="sv-say" id="sv-say" aria-live="polite"></p>
+          <button class="sv-dflt" id="sv-dflt" type="button">其余软件 · 默认 <b id="sv-dflt-name">保留口语</b></button>
+        </div>
+        <div class="sv-pile" id="sv-pile"><p class="sv-cap" id="sv-cap"></p>
+          <div class="sv-grid" id="sv-grid" aria-label="搜到的软件" hidden></div></div>
+        <!-- 拿起一个软件时才出来：丢进来 = 不再堆在托盘里（搜还能搜到） -->
+        <div class="sv-bin" id="sv-bin" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="lid"><path d="M3.5 6.5h17"/><path d="M9.5 6.5V4.5h5v2"/></g><path d="M5.8 6.5 7 20h10l1.2-13.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>丢掉</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="sv-drag" id="sv-drag" aria-hidden="true"></div>
+<div class="sv-sheet glass" id="sv-sheet" role="dialog" aria-label="改这个箱子" hidden></div>
+<script src="data.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/timeline.js"></script>
+<script src="assets/inspector.js"></script>
+<script src="assets/home.js"></script>
+<script src="assets/edit.js"></script>
+<script src="assets/light.js"></script>
+<script src="assets/pile.js"></script>
+<script src="assets/styles.js"></script>
+</body>
+</html>

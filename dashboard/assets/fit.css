@@ -1,0 +1,63 @@
+/* 跟着窗口大小变。原则：放不下就少显示一点，从最不要紧的开始收，而不是挤成一团
+   窗口宽度：侧栏变窄 → 侧栏只剩图标（悬停看名字）→ 四周的空变小
+   每一页按自己有多宽来收（@container page，侧栏宽窄都算进去了）：
+     说过的话：右栏变窄 → 变一栏（右栏改成滑出的一层）→ 筛选横着滚 → 列表里的应用名（只留图标）；首页的收法在 home.css
+   高度：首页、热词、设置这几页自己往下滚；说过的话：标题 → 时间轴的日期 → 时间轴变扁 */
+
+@media (max-width: 1180px) { :root { --side: 164px; } }
+@media (max-width: 640px) {
+  :root { --side: 50px; --gap: 8px; }
+  .side { padding: 10px 6px 8px; align-items: center; }
+  .side .brand { justify-content: center; margin-bottom: 10px; padding: 0; }
+  .nav { width: 38px; height: 34px; padding: 0; justify-content: center; }
+  .nav .lb, .nav em, .side .brand .lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* 只留图标；读屏还念得出名字 */
+  .side-f { justify-items: center; }
+  .side .status { width: 38px; padding: 0; justify-content: center; } .side .status .st { display: none; }   /* 只留绿点，悬停看全文 */
+  .side-b { flex-direction: column; } .side-b .nav { flex: none; }
+  .side .theme { width: 38px; height: 34px; }
+}
+@media (max-width: 440px) { :root { --side: 46px; --gap: 6px; } .nav, .side .status, .side .theme { width: 34px; } }
+
+/* 说过的话 */
+@container page (min-width: 1160px) { .main { grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); } }
+@container page (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr) 300px; } }
+/* 一栏：右栏盖在列表上，点一句话才滑出来，× 或 Esc 关上 */
+@container page (max-width: 660px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .insp-w { position: fixed; z-index: 5; top: var(--gap); right: var(--gap); bottom: var(--gap); width: min(380px, calc(100vw - 2 * var(--gap)));
+    transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform .45s var(--ease), visibility 0s .45s; box-shadow: 0 30px 80px -30px #000; }
+  [data-theme="light"] .insp-w { box-shadow: inset 0 1px 0 #fff, 0 30px 80px -30px rgba(var(--shade), .5); }
+  .open .insp-w { transform: none; visibility: visible; transition: transform .45s var(--ease); }
+  .paging .insp-w { transition: none; }                 /* 换页那一下不滑（core.js 的 go） */
+  .x { display: grid; place-items: center; position: absolute; z-index: 2; top: 12px; right: 12px; width: 26px; height: 26px; padding: 0;
+    border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--ink-2); cursor: pointer; }
+  .x svg { width: 14px; height: 14px; }
+  .insp .ih { padding-right: 34px; }
+  /* 热词 / 预设 / 设置这三页不是盖上去的那层 */
+  .pg .insp-w { position: static; width: auto; transform: none; visibility: visible; transition: none; box-shadow: none; }
+  .pg .x { display: none; } .pg .insp .ih { padding-right: 0; }
+}
+@container page (max-width: 520px) {
+  .pgh .search kbd { display: none; } .search { min-width: 120px; }
+  .filters { gap: 2px; overflow-x: auto; scrollbar-width: none; } .chip { padding: 0 10px; } .live { display: none; }
+  .row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 0 8px; }
+  .tl { padding: 5px 8px 7px; }
+  .insp { padding: 14px 14px 16px; }
+}
+@container page (max-width: 400px) {
+  .main > .left .pgh h2 { display: none; } .search { flex: 1; }
+  .row .an { display: none; }                                        /* 应用只留图标 */
+}
+
+/* 高度 */
+@media (max-height: 560px) { .main > .left { gap: 6px; } .list .day { padding-top: 7px; } }
+@media (max-height: 520px) {
+  .pgh { height: 32px; } .pgh h2 { font-size: 17px; }
+  .insp { padding-top: 14px; } .lab { margin-top: 14px; }
+}
+@media (max-height: 420px) {
+  .side .brand, .side .status { display: none; } .nav, .side .theme { height: 28px; } .side-f { padding-top: 6px; gap: 2px; }   /* 侧栏：只留按钮 */
+  .main > .left .pgh h2 { display: none; }
+  .row { height: 30px; } .list .day { padding: 5px 16px 3px; }
+  .tl-days { display: none; } .tl { padding-top: 5px; padding-bottom: 6px; } .tl-track { height: 24px; }
+}

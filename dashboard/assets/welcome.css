@@ -1,0 +1,124 @@
+/* 新手引导：外框、进度、卡片、输入框、按钮（每一步上半那段动画在 welcome-stage.css） */
+/* 颜色：主按钮和「做过了」是实心的墨色（暗色时是白），不用彩色渐变；录音红、成功绿、选中蓝只在该出现的地方出现 */
+:root { --solid: #f2f2f3; --solid-ink: #111216; --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --kc-top: rgba(255, 255, 255, .12); --kc-side: rgba(255, 255, 255, .05); --kc-edge: rgba(255, 255, 255, .16); --kc-ink: var(--ink); }
+[data-theme="light"] { --solid: #1e2030; --solid-ink: #fff; --kc-top: #fff; --kc-side: #e3e5ee; --kc-edge: rgba(30, 32, 48, .12); --kc-ink: #2a2c3a; }
+.wel { position: relative; z-index: 1; height: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 16px 18px 16px; }
+
+/* 进度：六颗珠子，当前那颗拉长成写着名字的胶囊（和录音时浮出来的预设圆圈一个样子） */
+.top { display: flex; align-items: center; gap: 10px; height: 34px; }
+.dots { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 0; }
+.dot { flex: none; height: 26px; min-width: 26px; padding: 0; border: 0; border-radius: 99px; display: flex; align-items: center; justify-content: center; font-size: 12px;
+  color: var(--ink-3); background: rgba(255, 255, 255, .06); cursor: pointer; transition: min-width .55s var(--spring), padding .45s var(--ease), background .4s, color .3s; overflow: hidden; white-space: nowrap; }
+.dot b { font-weight: 500; max-width: 0; opacity: 0; transition: max-width .5s var(--ease), opacity .3s; }
+.dot i { font-style: normal; font-family: var(--num); }
+.dot.cur { min-width: 64px; padding: 0 12px; color: var(--ink); background: rgba(255, 255, 255, .13); }
+.dot.cur b { max-width: 80px; opacity: 1; transition-delay: .12s; } .dot.cur i { display: none; }
+.dot.ok { color: var(--solid-ink); background: var(--solid); } .dot.ok i::before { content: '✓'; } .dot.ok i span { display: none; }
+[data-theme="light"] .dot { background: rgba(30, 32, 48, .06); }
+[data-theme="light"] .dot.cur { background: #fff; box-shadow: 0 1px 3px rgba(30, 32, 48, .14); }
+[data-theme="light"] .dot.ok { background: var(--solid); box-shadow: none; }
+.skip { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 99px; background: none; color: var(--ink-3); font-size: 12px; cursor: pointer; }
+.skip:hover { color: var(--ink-2); }
+
+/* 卡片：上面一段动画，下面标题、一句话、试一试 */
+.card { min-height: 0; display: flex; flex-direction: column; padding: 18px 22px 20px; border-radius: 26px; overflow: hidden; }
+.card > .inner { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden auto; scrollbar-width: none; }
+.stage { position: relative; flex: none; height: 200px; margin: 0 0 14px; border-radius: 18px; overflow: hidden; }
+.card h2 { margin: 0; font: 300 23px/1.35 var(--thin); letter-spacing: .03em; color: var(--ink); }
+.card .lead { margin: 8px 0 0; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+.card .lead b { font-weight: 500; color: var(--ink); }
+.card kbd { font-size: 12px; padding: 1px 8px; }
+.chip { align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px 0 12px; border-radius: 99px;
+  font-size: 12px; color: var(--ink-2); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+[data-theme="light"] .chip { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px rgba(30, 32, 48, .08); }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: #f2b84b; box-shadow: 0 0 10px #f2b84b; animation: breathe 1.4s ease-in-out infinite; }
+.chip.ready i { background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: none; }
+@keyframes breathe { 50% { opacity: .35; } }
+
+/* 试一试：一个输入框，下面一行状态 */
+.try { margin-top: auto; padding-top: 14px; }
+.box { position: relative; border-radius: 16px; padding: 1.5px; background: rgba(255, 255, 255, .1); transition: background .4s; }
+[data-theme="light"] .box { background: rgba(30, 32, 48, .1); }
+.box textarea { display: block; width: 100%; height: 70px; resize: none; border: 0; border-radius: 14.5px; padding: 12px 14px; outline: none;
+  font: 350 15px/1.6 var(--sans); color: var(--ink); background: rgba(10, 11, 14, .55); }
+[data-theme="light"] .box textarea { background: rgba(255, 255, 255, .92); }
+.box textarea::placeholder { color: var(--ink-3); }
+.box textarea::selection { background: rgba(108, 140, 255, .45); }
+.box:focus-within { background: rgba(255, 255, 255, .26); }
+[data-theme="light"] .box:focus-within { background: rgba(30, 32, 48, .3); }
+.box::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--a, 0deg), transparent 0 64%, rgba(255, 127, 107, .95) 82%, transparent 92%);   /* 在录音：一小段红光沿着边走 */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; transition: opacity .4s; }
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.box.live::after { opacity: 1; animation: rim 2.4s linear infinite; }
+.box.won { background: rgba(111, 207, 138, .7); }                                 /* 做到了：边变绿，慢慢退回去 */
+.box.won::after { opacity: 0; }
+.box.won.fade { background: rgba(255, 255, 255, .1); transition: background 1.6s ease .6s; }
+[data-theme="light"] .box.won.fade { background: rgba(30, 32, 48, .1); }
+@keyframes rim { to { --a: 360deg; } }
+.box .resel { position: absolute; right: 8px; bottom: 8px; height: 24px; padding: 0 10px; border: 0; border-radius: 99px; font-size: 11.5px;
+  color: var(--ink-2); background: rgba(255, 255, 255, .08); cursor: pointer; z-index: 2; }
+[data-theme="light"] .box .resel { background: rgba(30, 32, 48, .06); }
+.stat { display: flex; align-items: center; gap: 8px; min-height: 26px; margin-top: 9px; font-size: 12.5px; color: var(--ink-3); }
+.stat > span { display: inline-flex; align-items: center; gap: 8px; animation: statIn .35s var(--ease) both; }
+@keyframes statIn { from { opacity: 0; transform: translateY(5px); filter: blur(3px); } }
+.stat i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.stat[data-ph="listen"] { color: var(--ink); } .stat[data-ph="listen"] i { background: #ff7f6b; box-shadow: 0 0 0 0 rgba(255, 127, 107, .6); animation: rec 1.2s ease-out infinite; }
+@keyframes rec { to { box-shadow: 0 0 0 9px rgba(255, 127, 107, 0); } }
+.stat[data-ph="busy"] i { background: var(--ink-2); animation: breathe .8s ease-in-out infinite; }
+.stat[data-ph="done"] { color: var(--ok); } .stat[data-ph="done"] i { background: var(--ok); }
+.stat[data-ph="warn"] { color: #e7a35a; } .stat[data-ph="warn"] i { background: #e7a35a; }
+.stat em { font-style: normal; } .stat kbd { font-size: 11px; padding: 0 6px; }
+
+/* 底下：← 和 下一步（成功前是「跳过这步」，淡；成功后亮起来） */
+.foot { display: flex; align-items: center; gap: 10px; }
+.back { width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .06); color: var(--ink-2); font-size: 16px; cursor: pointer; transition: opacity .3s; }
+[data-theme="light"] .back { background: rgba(30, 32, 48, .06); }
+.back[hidden] { display: block; opacity: 0; pointer-events: none; }
+.next { margin-left: auto; height: 42px; padding: 0 24px; border: 0; border-radius: 99px; font-size: 14px; letter-spacing: .04em; cursor: pointer;
+  color: var(--ink-2); background: rgba(255, 255, 255, .07); transition: background .35s, color .35s, box-shadow .35s, transform .2s var(--spring); }
+[data-theme="light"] .next { background: rgba(30, 32, 48, .07); }
+.next:active { transform: scale(.96); }
+.next.go { color: var(--solid-ink); background: var(--solid); box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .7); animation: nudge 2.2s var(--ease) 1s infinite; }
+[data-theme="light"] .next.go { box-shadow: 0 10px 24px -12px rgba(30, 32, 48, .55); }
+@keyframes nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(4px); } 90% { transform: translateX(-1px); } }
+.next:focus-visible, .back:focus-visible, .dot:focus-visible, .skip:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
+
+/* 进场：卡片里的东西一件一件浮上来 */
+.inner [data-in] { opacity: 0; }
+.inner.in [data-in] { animation: rise .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms + 60ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+.inner.in.rev [data-in] { animation-name: riseB; }
+.inner.out { animation: leave .2s var(--ease) forwards; } .inner.out-r { animation: leaveR .2s var(--ease) forwards; }
+@keyframes leave { to { opacity: 0; transform: translateY(-10px); filter: blur(4px); } }
+@keyframes leaveR { to { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+body.bye .wel { animation: bye .38s var(--ease) forwards; }
+@keyframes bye { to { opacity: 0; transform: scale(.96); filter: blur(4px); } }
+@keyframes riseB { from { opacity: 0; transform: translateY(-10px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* 做到了：一道光从左往右扫过卡片（代替彩色亮片） */
+.glint { position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; overflow: hidden; }
+.glint::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 34%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .16), transparent); animation: glint 1.1s var(--ease) forwards; }
+[data-theme="light"] .glint::before { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent); }
+@keyframes glint { to { left: 120%; } }
+
+/* 小窗口：动画那块矮一点 */
+@media (max-height: 660px) { .stage { height: 160px; } .card h2 { font-size: 20px; } .box textarea { height: 58px; } }
+@media (max-height: 560px) { .stage { height: 104px; } .card .lead { font-size: 12.5px; line-height: 1.7; } }
+@media (max-width: 460px) { .dot.cur { min-width: 26px; padding: 0; } .dot.cur b { max-width: 0; opacity: 0; } .dot.cur i { display: inline; } .card { padding: 14px 16px 16px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* ?still（截图用）：不要任何动画，直接停在每个状态的样子 */
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+.still .inner [data-in] { opacity: 1; }
+
+/* 「试一试」上面那行：要说的话（或「不用开口」）。小字标签 + 大一点的那句 + 淡的一句提示 */
+.cue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 2px 10px; }
+.cue .cl { flex: none; font-size: 11.5px; letter-spacing: .08em; color: var(--ink-3); }
+.cue .ct { font: 400 17px/1.5 var(--sans); color: var(--ink); letter-spacing: .02em; }
+.cue .ch { font-size: 12px; color: var(--ink-3); }
+.cue kbd { font-size: 11px; padding: 0 6px; }
+@media (max-height: 560px) { .cue { margin-bottom: 6px; } .cue .ct { font-size: 15px; } .cue .ch { display: none; } }
+@media (max-width: 460px) { .cue .ch { display: none; } }
+@media (max-width: 460px) and (max-height: 640px) { .stage { height: 140px; } }

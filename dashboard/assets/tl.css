@@ -1,0 +1,86 @@
+/* 声纹时间轴（列表底下）、应用图标、按天吸顶的日期、概览里的「最近一句」 */
+.list-w { flex-direction: column; }
+.tl { flex: none; position: relative; padding: 6px 12px 8px; border-top: 1px solid rgba(255, 255, 255, .06); }
+.tl-days { position: relative; height: 14px; font: 11px var(--num); color: var(--ink-3); white-space: nowrap; }
+.tl-days span { position: absolute; top: 0; }
+.tl-track { position: relative; height: 30px; cursor: pointer; touch-action: none; user-select: none; }
+.tl-track.drag, .tl-track.drag .tl-scrub { cursor: grabbing; }
+.tl-track svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tl-base path { fill: rgba(255, 255, 255, .035); stroke: rgba(255, 255, 255, .2); stroke-width: 1; }
+.tl-base path.in { fill: none; stroke: rgba(255, 255, 255, .1); }
+/* 同一条声纹画三遍：底下灰的（.tl-base）；光标照到的那段（.tl-glow，彩色、不动，玻璃框里不亮）；玻璃框住的那段（.tl-lit，白色流光，往右流）
+   颜色变量给渐变的 <stop>；描边、填充写在 path 的属性上（url(#…)），这里只调透明度、粗细——在 CSS 里写 stroke 会把渐变盖掉 */
+.tl-track { --c1: #dfe6ff; --c2: #eadcff; --c3: #ffe1d4; --c4: #fff0cc; --c5: #d6f7e8; }
+.tl-glow path, .tl-lit path { stroke-width: 1.3; fill-opacity: .12; filter: drop-shadow(0 0 4px rgba(205, 212, 255, .55)); }
+.tl-glow path.in, .tl-lit path.in { fill: none; stroke-width: 1; stroke-opacity: .6; filter: none; }
+/* 光标照到哪，轴上同一个左右位置就亮（光标不在轴上也亮）；但玻璃框里留给流光，这里挖掉 */
+.tl-glow { -webkit-mask: radial-gradient(200px 140px at var(--x, -999px) 50%, #000 20%, transparent 72%),
+    linear-gradient(90deg, #000 var(--sl, 0px), transparent var(--sl, 0px), transparent calc(100% - var(--sr, 0px)), #000 calc(100% - var(--sr, 0px)));
+  mask: radial-gradient(200px 140px at var(--x, -999px) 50%, #000 20%, transparent 72%),
+    linear-gradient(90deg, #000 var(--sl, 0px), transparent var(--sl, 0px), transparent calc(100% - var(--sr, 0px)), #000 calc(100% - var(--sr, 0px)));
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* 玻璃框里：一直有白色流光（淡白的线 --fb 上一段亮白 --fh 往右流）。
+   光标照到玻璃框时，再叠一层彩色（.tl-flowc），它用同一道流光当遮罩，所以看到的是流动的彩色。
+   于是有三种样子：框外光标处 = 只有彩色；框里光标不在 = 纯流动；框里光标在 = 流动的彩色 */
+.tl-track { --fb: #ffffff; --fba: .38; --fh: #ffffff; --fha: 1;
+  --k1: #94adff; --k2: #c39fff; --k3: #ffa58c; --k4: #ffcf72; --k5: #7ee0b8; }   /* 框里的彩色比框外浓一点，叠在白光上才看得出 */
+.tl-lit, .tl-flowc { clip-path: inset(-6px var(--sr, 100%) -6px var(--sl, 0)); }
+.tl-lit path { stroke-width: 1.5; fill-opacity: .14; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .75)); }
+.tl-flowc { -webkit-mask: radial-gradient(200px 140px at var(--x, -999px) 50%, #000 20%, transparent 72%); mask: radial-gradient(200px 140px at var(--x, -999px) 50%, #000 20%, transparent 72%); }
+.tl-flowc path { stroke-width: 1.7; fill-opacity: .2; filter: drop-shadow(0 0 4px rgba(200, 190, 255, .6)); }
+.tl-flowc path.in { fill: none; stroke-width: 1.1; stroke-opacity: .7; filter: none; }
+.tl-scrub { position: absolute; top: -3px; bottom: -3px; left: 0; border-radius: 12px; cursor: grab; background: rgba(255, 255, 255, .06); will-change: transform; outline: none; }
+.tl-scrub:focus-visible { box-shadow: 0 0 0 2px var(--ink-3); }
+.tl-probe { position: absolute; bottom: calc(100% + 24px); left: 0; z-index: 3; display: flex; align-items: center; gap: 7px; max-width: min(380px, 100%);
+  padding: 5px 10px; border-radius: 9px; font-size: 12px; color: var(--ink-2); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s;
+  background: rgba(24, 25, 30, .88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, .1); }
+.tl-probe.on { opacity: 1; }
+.tl-probe b { font: 500 12px var(--num); color: var(--ink); }
+.tl-probe span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* 应用图标：exe 里读出来的；读不到就是一个写着首字的小方块 */
+.aico { flex: none; width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; object-fit: contain; }
+i.aico { display: inline-grid; place-items: center; font: 500 10px/1 var(--sans); font-style: normal; color: var(--ink-2); background: rgba(255, 255, 255, .1); }
+.row .m { display: flex; align-items: center; gap: 7px; }
+.ih .who { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.app-r { grid-template-columns: 108px minmax(0, 1fr) 54px; }
+.app-r .ap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.app-r .ap span { overflow: hidden; text-overflow: ellipsis; }
+
+/* 日期吸在列表顶上：往回翻时一直知道在看哪天。一天一个 section，下一天的标题会把上一天的顶走；只有吸住的那个有底色 */
+.list { padding-top: 0; }                     /* 顶上不留空：吸住的日期正好贴着边，上面没有缝让字透出来 */
+.list .dg:first-child { padding-top: 6px; }
+.list .day { position: sticky; top: 0; z-index: 2; margin: 0 -6px; padding: 8px 16px 4px; }   /* 底色不渐变：快速滚动时渐变会闪 */
+/* 不透明：吸住的标题是单独合成的一层，半透明（哪怕 99%）时 Chrome 会让底下的字透出来 */
+.list .day.stuck { background: rgb(21, 22, 26); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
+.list .day.today { position: static; }
+.list .row { scroll-margin-top: 32px; }       /* ↑↓ 换句时，别让选中的那句躲在吸顶的日期下面 */
+.list .day.today span { color: var(--ink-3); }
+
+/* 概览：最近一句 */
+.last { display: block; width: 100%; margin-top: 12px; padding: 10px 12px; border: 0; border-radius: 14px; text-align: left; cursor: pointer; background: rgba(255, 255, 255, .045); }
+.last:hover { background: rgba(255, 255, 255, .075); }
+.last:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
+.last .lm { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.last .lt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; font-weight: 300; font-size: 13px; line-height: 1.8; color: var(--ink); }
+.last .lc { display: block; margin-top: 8px; font-size: 12px; color: var(--cinnabar); }
+
+[data-theme="light"] .tl { border-color: rgba(var(--shade), .08); }
+[data-theme="light"] .tl-base path { fill: rgba(var(--shade), .03); stroke: rgba(var(--shade), .26); }
+[data-theme="light"] .tl-base path.in { stroke: rgba(var(--shade), .12); }
+/* 亮色：白底上淡彩要浓一点才看得见；不用黑线 */
+[data-theme="light"] .tl-track { --c1: #7f9dff; --c2: #b38cff; --c3: #ff9a84; --c4: #f2bd55; --c5: #59cfa5; }
+[data-theme="light"] .tl-glow path { fill-opacity: .14; filter: none; }
+/* 亮色：玻璃框保持白玻璃（不染色）。白光在白底上看不见，所以框里的线是淡墨色，
+   流过去的那段变成亮白、带一圈淡蓝的光晕——看得出一团光在线上往右走 */
+[data-theme="light"] .tl-track { --fb: #8a92b0; --fba: .34; --fh: #ffffff; --fha: 1; }
+[data-theme="light"] .tl-scrub { background: rgba(255, 255, 255, .55); }
+[data-theme="light"] .tl-lit path:not(.in) { stroke-width: 1.7; fill-opacity: .1; filter: drop-shadow(0 0 2px rgba(120, 140, 255, .6)) drop-shadow(0 0 6px rgba(150, 165, 255, .35)); }
+[data-theme="light"] .tl-track { --k1: #7f9dff; --k2: #b38cff; --k3: #ff9a84; --k4: #f2bd55; --k5: #59cfa5; }
+[data-theme="light"] .tl-flowc path { stroke-width: 1.9; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .8)); }
+[data-theme="light"] .tl-probe { background: rgba(255, 255, 255, .92); border-color: rgba(var(--shade), .1); box-shadow: 0 10px 26px -14px rgba(var(--shade), .35); }
+[data-theme="light"] i.aico { background: rgba(var(--shade), .08); }
+[data-theme="light"] .list .day.stuck { background: rgb(247, 247, 245); box-shadow: 0 1px 0 rgba(var(--shade), .08); }
+[data-theme="light"] .last { background: rgba(var(--shade), .045); }
+[data-theme="light"] .last:hover { background: rgba(255, 255, 255, .8); }
+.still .tl-probe { transition: none; }

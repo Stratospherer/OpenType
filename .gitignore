@@ -1,0 +1,38 @@
+# 密钥：DeepSeek 等的 API key 只放在这里，永远不进仓库
+.env
+.env.*
+
+# 模型和打包好的运行时（太大，另外下载）
+models/
+internal/
+*.exe
+*.dll
+*.pyd
+*.so
+*.onnx
+*.gguf
+
+# 个人数据：录音、听写日记、改写记录、后台历史、日志
+20[0-9][0-9]/
+dashboard/history.jsonl
+dashboard/data.js
+dashboard/apps.json
+dashboard/icons/
+dashboard/server.json
+dashboard/welcomed
+settings.json
+hot-clean.json
+logs/
+*.log
+
+# 临时文件
+__pycache__/
+*.pyc
+*.bak
+hot-fix.txt
+
+# Mac 构建产物、虚拟环境、llama.cpp 动态库（自己编，见 docs/Mac版.md）
+.venv/
+build/
+dist/
+*.dylib

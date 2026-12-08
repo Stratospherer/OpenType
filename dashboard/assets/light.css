@@ -1,0 +1,88 @@
+/* 亮色：白底上加白光看不见，只会变成一团灰。所以光换成白天才有的东西：
+   玻璃在阳光里投出的彩色焦散（跟着鼠标走）、背着光那一侧的影子（--sx/--sy）、热词上的一枚放大镜 */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f1f1ee; --ink: #17171b; --ink-2: rgba(23, 23, 27, .62); --ink-3: rgba(23, 23, 27, .42);
+  --cinnabar: #d0442e; --ok: #2f9e5a; --shade: 30, 32, 48;
+}
+[data-theme="light"] .room::before { background: radial-gradient(closest-side, rgba(255, 255, 255, .95), transparent); }
+[data-theme="light"] .blob { display: block; position: absolute; width: 72vw; height: 72vw; border-radius: 50%; will-change: transform; }
+[data-theme="light"] .b1 { left: -18vw; top: -30vw; background: radial-gradient(closest-side, rgba(150, 182, 255, .42), transparent); animation: drift 40s ease-in-out infinite alternate; }
+[data-theme="light"] .b2 { right: -24vw; top: 18vh; background: radial-gradient(closest-side, rgba(255, 196, 172, .36), transparent); animation: drift 52s ease-in-out -20s infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(14vw, 22vh) scale(1.15); } }
+[data-theme="light"] .grain { opacity: .045; filter: invert(1); }
+[data-theme="light"] .glow { width: 760px; height: 760px; margin: -380px 0 0 -380px; background: none; }
+[data-theme="light"] .glow::before { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: .5; filter: blur(26px);
+  background: conic-gradient(from 0deg, #a8c3ff, #d8bbff, #ffc4ad, #ffe3a3, #b2ebd5, #a8c3ff);
+  -webkit-mask: radial-gradient(closest-side, #000 8%, rgba(0, 0, 0, .4) 50%, transparent); mask: radial-gradient(closest-side, #000 8%, rgba(0, 0, 0, .4) 50%, transparent);
+  animation: spin 28s linear infinite; }
+[data-theme="light"] .glow.core { display: none; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* 白玻璃：上沿一道白边，影子落在背光那一侧；离光近的边有一点色散 */
+[data-theme="light"] .glass { background: rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), var(--sx, 0px) var(--sy, 8px) 36px -18px rgba(var(--shade), .22), 0 1px 2px rgba(var(--shade), .05); }
+[data-theme="light"] .glass::before {
+  background: radial-gradient(200px circle at var(--x, -999px) var(--y, -999px), rgba(100, 135, 255, .7), rgba(255, 150, 120, .42) 45%, transparent 72%),
+    linear-gradient(170deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .45) 40%, rgba(var(--shade), .1)); }
+[data-theme="light"] .glass::after { background: radial-gradient(420px circle at var(--x, -999px) var(--y, -999px), rgba(255, 255, 255, .6), transparent 60%); }
+[data-theme="light"] kbd { background: rgba(255, 255, 255, .65); border-color: rgba(var(--shade), .14); box-shadow: 0 1px 0 rgba(var(--shade), .08); }
+[data-theme="light"] .tip { background: rgba(255, 255, 255, .86); border-color: rgba(var(--shade), .1); box-shadow: 0 10px 26px -14px rgba(var(--shade), .35); }
+
+[data-theme="light"] .search:focus-within::before { background: linear-gradient(170deg, #fff, rgba(var(--shade), .14)); }
+[data-theme="light"] .chip.on { background: rgba(255, 255, 255, .85); border-color: rgba(var(--shade), .1); }
+[data-theme="light"] .nav:hover, [data-theme="light"] .side .theme:hover { background: rgba(255, 255, 255, .5); }
+[data-theme="light"] .nav.on { background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px rgba(var(--shade), .07), 0 2px 8px -4px rgba(var(--shade), .25); }
+[data-theme="light"] .list, [data-theme="light"] .insp { scrollbar-color: rgba(var(--shade), .18) transparent; }
+[data-theme="light"] .row:hover { background: rgba(255, 255, 255, .55); }
+[data-theme="light"] .row.sel { background: rgba(255, 255, 255, .9); box-shadow: inset 0 0 0 1px rgba(var(--shade), .07), 0 10px 26px -18px rgba(var(--shade), .5); }
+[data-theme="light"] .row .txt, [data-theme="light"] .big-t { color: rgba(23, 23, 27, .84); }
+[data-theme="light"] .row.sel .txt { color: var(--ink); }
+[data-theme="light"] .row mark { background: rgba(110, 140, 255, .26); }
+[data-theme="light"] .seg, [data-theme="light"] .ov div, [data-theme="light"] .rules code { background: rgba(var(--shade), .045); }
+[data-theme="light"] .seg button.on { background: #fff; box-shadow: 0 1px 2px rgba(var(--shade), .12); }
+[data-theme="light"] .diff ins { color: var(--ink); text-shadow: none; background: linear-gradient(transparent 58%, rgba(110, 140, 255, .24) 58%); }
+[data-theme="light"] .btn { border-color: rgba(var(--shade), .14); background: rgba(255, 255, 255, .65); }
+[data-theme="light"] .btn:hover { background: #fff; }
+[data-theme="light"] .btn.pri { background: var(--ink); border-color: var(--ink); color: #fff; }
+[data-theme="light"] .timebar i, [data-theme="light"] .kv dt i { background: rgba(var(--shade), .4); }
+[data-theme="light"] .timebar i.b, [data-theme="light"] .kv dt i.b { background: var(--cinnabar); }
+[data-theme="light"] .meter { background: rgba(var(--shade), .07); }
+[data-theme="light"] .meter i { background: linear-gradient(90deg, rgba(110, 135, 255, .45), rgba(60, 70, 120, .8)); }
+[data-theme="light"] .pearl.hot { background: rgba(255, 255, 255, .82); }
+[data-theme="light"] .pearl.none { background: transparent; box-shadow: none; }
+[data-theme="light"] .pr:hover, [data-theme="light"] .pr.hot { background: rgba(255, 255, 255, .7); }
+[data-theme="light"] .x { background: rgba(var(--shade), .06); }
+
+/* 热词的放大镜：镜片里的字被放大、变清楚，底下那层挖掉。放大的那层左右不能伸出去（不然热词页能被横着滚开）；上下可以 */
+[data-theme="light"] .words { overflow-x: clip; }
+[data-theme="light"] .wl.dim span { color: rgba(23, 23, 27, .3); }
+[data-theme="light"] .wl.lit { transform-origin: var(--x) var(--y); transform: scale(1.18);
+  -webkit-mask: radial-gradient(62px circle at var(--x, -999px) var(--y, -999px), #000 96%, transparent 100%); mask: radial-gradient(62px circle at var(--x, -999px) var(--y, -999px), #000 96%, transparent 100%); }
+[data-theme="light"] .wl.lit span { color: rgba(23, 23, 27, .82); text-shadow: none; }
+[data-theme="light"] .words.near .wl.dim {
+  -webkit-mask: radial-gradient(64px circle at var(--x, -999px) var(--y, -999px), transparent 97%, #000 100%); mask: radial-gradient(64px circle at var(--x, -999px) var(--y, -999px), transparent 97%, #000 100%); }
+[data-theme="light"] .lens { display: block; position: absolute; left: var(--x); top: var(--y); width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%;
+  pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .75), transparent 32%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 0 0 5px rgba(255, 255, 255, .35), inset 0 -16px 30px rgba(var(--shade), .07),
+    0 0 0 1px rgba(var(--shade), .08), var(--sx, 0px) calc(var(--sy, 8px) + 14px) 40px -18px rgba(var(--shade), .35); }
+[data-theme="light"] .words.near .lens { opacity: 1; }
+/* 直接改 */
+[data-theme="light"] .ed { background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 1px rgba(var(--shade), .1), 0 8px 24px -18px rgba(var(--shade), .4); }
+[data-theme="light"] .ed input, [data-theme="light"] .ed textarea, [data-theme="light"] input.num { background: #fff; border-color: rgba(var(--shade), .16); }
+[data-theme="light"] .ed input:focus, [data-theme="light"] .ed textarea:focus, [data-theme="light"] input.num:focus { border-color: rgba(var(--shade), .38); box-shadow: 0 0 0 3px rgba(var(--shade), .07); }
+[data-theme="light"] .words.pick .wl.dim span:hover { background: rgba(var(--shade), .06); }
+[data-theme="light"] .words.pick .wl.dim span.on { color: var(--ink); background: #fff; box-shadow: 0 1px 3px rgba(var(--shade), .16); }
+[data-theme="light"] .rules.pick div:hover, [data-theme="light"] .rules.pick div.on { background: rgba(255, 255, 255, .7); }
+[data-theme="light"] .mode { background: rgba(var(--shade), .05); }
+[data-theme="light"] .mode button.on { background: #fff; box-shadow: 0 1px 2px rgba(var(--shade), .12); }
+[data-theme="light"] .cap { background: #fff; box-shadow: inset 0 0 0 1px rgba(var(--shade), .3); }
+[data-theme="light"] .emsg { color: #c0432c; } [data-theme="light"] .emsg.ok { color: var(--ok); }
+[data-theme="light"] .kwait { background: rgba(var(--shade), .045); }
+[data-theme="light"] .cap.bad { color: #c0432c; box-shadow: inset 0 0 0 1px rgba(192, 67, 44, .6); } [data-theme="light"] .kerr { color: #c0432c; }
+[data-theme="light"] .ed.style { background: none; box-shadow: none; }
+[data-theme="light"] .lk { box-shadow: inset 0 0 0 1px rgba(var(--shade), .12); }
+[data-theme="light"] .lk:hover { background: rgba(255, 255, 255, .5); }
+[data-theme="light"] .lk.on { box-shadow: inset 0 0 0 2px var(--ink); }
