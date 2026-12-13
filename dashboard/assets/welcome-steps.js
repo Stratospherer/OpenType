@@ -12,6 +12,7 @@ const cue = (label, text, hint = '') => `<div class="cue"><span class="cl">${lab
 const tryBox = (ph, resel = '', top = '') => `<div class="try" data-in style="--i:3">${top}<div class="box"><textarea id="t" spellcheck="false" placeholder="${esc(ph)}"></textarea>${resel ? `<button class="resel" id="resel" type="button">${esc(resel)}</button>` : ''}</div>
   <div class="stat" id="stat" role="status"></div></div>`;
 const SAY_LINE = '嗯，那个，明天下午三点开会', ESC_LINE = '今天的会改到……';
+const NOKEY = '最后一步就能填';   // 没填 Key 的那几步：去哪填（完成那一步有填 Key 的那一栏，见 welcome-steps2.js）
 const CN = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
 const cn = n => CN[n] || String(n);
 const GLYPHS = ['你好', '开会', '记得', '谢谢', '好的', '明天见', '收到', '嗯…', 'OK', '早'];
@@ -29,7 +30,7 @@ STEPS.push({
   id: 'hi', label: '你好',
   stage: () => `<div class="row st-hi">${mascot('enter')}</div>`,
   body: () => head('你好，我是 OpenType',
-    `在任何能打字的地方，说话就能出字。识别在这台电脑上做${CFG.llm ? '，DeepSeek 再帮你删掉口头禅、补好标点，说了几件事还会分点列好' : ''}。<br>`
+    `在任何能打字的地方，说话就能出字。识别在这台电脑上做${CFG.llm ? '，大模型再帮你删掉口头禅、补好标点，说了几件事还会分点列好' : ''}。<br>`
     + (n => p => `接下来${cn(n)}步，${p === n ? '每步都让你真的试一次' : `其中${cn(p)}步要你真的试一次`}，两分钟就好。`)(STEPS.length - 2)(STEPS.filter(s => s.practice).length))
     + '<div class="chip" id="chip" data-in style="--i:3"><i></i><span></span></div>',
   enter() { chip(); $('#card .mascot').addEventListener('click', () => { glyphs($('#card .stage'), 4); }); },
@@ -145,7 +146,7 @@ STEPS.push({
   body: () => head(`说的同时改：按 ${esc('←')} ${esc('→')}`,
     `说话的时候按 ${kb('←')} ${kb('→')}，胶囊里的声波会变成预设的名字：「正式」「翻译」「精简」，或者你自己写的。说完就按它改好再打出来。<br>选了的下次还用，转到「不改」就回到平常的整理。`)
     + tryBox('说完，改好的字会出现在这里', '', cue('试着说', `「${SAYP_LINE}」`, `说的时候按 ${kb('→')} 换成「${esc(sayTarget())}」`)),
-  idle: () => !CFG.llm ? '换预设要先在 .env 里填 DeepSeek 的 Key（见「使用说明.txt」），这步可以先跳过'
+  idle: () => !CFG.llm ? `换预设要先填大模型的 API Key（${NOKEY}），这步可以先跳过`
     : `点一下框里，${goHow()}，说上面那句，说的时候按 ${kb('→')}`,
   async demo(w) {
     const c = $('#card .wcap'), r = document.querySelectorAll('#card .keys .kc')[1], m = $('#card .mini');

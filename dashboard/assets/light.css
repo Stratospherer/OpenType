@@ -86,3 +86,10 @@
 [data-theme="light"] .lk { box-shadow: inset 0 0 0 1px rgba(var(--shade), .12); }
 [data-theme="light"] .lk:hover { background: rgba(255, 255, 255, .5); }
 [data-theme="light"] .lk.on { box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* API Key 那一栏、复制好提示词的弹窗（base.css） */
+[data-theme="light"] .kin, [data-theme="light"] .kdlg textarea { background: #fff; border-color: rgba(var(--shade), .16); }
+[data-theme="light"] .kin:focus { border-color: rgba(var(--shade), .38); box-shadow: 0 0 0 3px rgba(var(--shade), .07); }
+[data-theme="light"] .kst.bad { color: #c0432c; }
+[data-theme="light"] .kdlg { border-color: rgba(var(--shade), .14); box-shadow: 0 30px 80px -24px rgba(var(--shade), .35); }
+[data-theme="light"] .kdlg::backdrop { background: rgba(var(--shade), .25); }

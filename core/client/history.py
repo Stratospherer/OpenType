@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from config_client import ClientConfig as Config, __version__
+from config_client import BASE_DIR, ClientConfig as Config, __version__
 from . import logger
 from .appinfo import AppRegistry
 
@@ -148,6 +148,8 @@ class HistoryStore:
 
     # ---------- 导出给后台页面 ----------
     def _settings(self):
+        from .settings import key_status
+        from .llm.llm_vendors import seen
         llm = getattr(self.app, 'llm', None)
         role = llm.default_role if llm else None
         default_model = role.model if role and role.enabled else ''
@@ -169,6 +171,9 @@ class HistoryStore:
             'tray_apps': list(Config.tray_apps) if getattr(Config, 'tray_apps', None) is not None else None,
             'audio_keep': getattr(Config, 'audio_keep', 0) if Config.save_audio else -1,
             'presets': presets, 'dictate_preset': getattr(Config, 'dictate_preset', ''), 'version': __version__,
+            'key': key_status(role.provider if role and role.module_name else ''), 'home': str(BASE_DIR),
+            'llm_provider': role.provider if role and role.module_name else '',     # 读不到 default.py 时是个空的配置，别当成 Ollama
+            'llm_name': seen(role) if role and role.enabled else '',                # 接口回复里说的模型名；还没回过就是空的，后台就不显示模型名
         }
 
     def export(self) -> None:
@@ -200,7 +205,7 @@ class HistoryStore:
             recent = []
             for r in records[-RECENT_LIMIT:]:
                 item = {k: r.get(k) for k in ('ts', 'dur', 'app', 'role', 'asr_t', 'llm_t', 'polished', 'n',
-                                              'tok_in', 'tok_out', 'style')}
+                                              'tok_in', 'tok_out', 'style', 'model')}
                 item['raw'] = (r.get('raw') or '')[:TEXT_LIMIT]
                 item['out'] = (r.get('out') or '')[:TEXT_LIMIT]
                 audio = r.get('audio')

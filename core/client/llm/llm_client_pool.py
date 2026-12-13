@@ -28,7 +28,7 @@ class ClientPool:
         Returns:
             OpenAI 或 ollama.Client 客户端实例
         """
-        cache_key = f"{provider}_{api_url}"
+        cache_key = (provider, api_url, api_key)      # 带上 Key：后台里换了 Key，下一句就用新的
 
         if cache_key not in self._clients:
             # 获取 api_url（优先使用配置的 URL，否则使用默认值）

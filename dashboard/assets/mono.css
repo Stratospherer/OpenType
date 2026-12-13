@@ -128,3 +128,9 @@
 
 /* 首页四个数：黑白的字更粗，窄一点就放不下，早一点排成两行 */
 @container home (max-width: 460px) { [data-look="mono"] .hs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* API Key 那一栏、复制好提示词的弹窗（base.css） */
+[data-look="mono"] .kin, [data-look="mono"] .kdlg textarea { border-color: var(--line); }
+[data-look="mono"] .kin:focus { border-color: #a3a3a3; box-shadow: 0 0 0 3px rgba(0, 0, 0, .05); }
+[data-look="mono"] .kst.bad { color: #dc2626; }
+[data-look="mono"] .kdlg { border-color: var(--line); box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .25); }

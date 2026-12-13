@@ -103,7 +103,7 @@ async def preset_edit(app, label: str, instruction: str, task_id: str = None, se
         app.history.record(ts=t0, dur=0, raw='', out=result, app=name, role=label, kind='edit',
                            asr_t=0, llm_t=round(time.time() - t0, 2), polished=True, audio=None,
                            tok_in=getattr(tokens, 'prompt', 0), tok_out=int(tokens or 0),
-                           tok_cache=getattr(tokens, 'cached', 0))
+                           tok_cache=getattr(tokens, 'cached', 0), **({'model': tokens.model} if getattr(tokens, 'model', '') else {}))
     except Exception as e:
         logger.error(f"[改写·{label}] 出错: {e}", exc_info=True)
         if task_id:

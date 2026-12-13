@@ -58,7 +58,8 @@ function homeCards() {
     + `<div class="hk"><span class="kk"><kbd>${esc(keyName(s.cancel_key || 'esc'))}</kbd></span><span>放弃这次</span></div>`
     + `<div class="hk"><span class="kk"><kbd>←</kbd><kbd>→</kbd></span><span>说话时换预设</span></div>`;
   const B = s.polish_profiles || [], nb = B.reduce((k, b) => k + (b.apps || []).length, 0);
-  const cur = `<dl class="hkv"><dt>整理风格</dt><dd>${s.llm ? esc(styleName(s.polish_style || '')) : '没开整理'}</dd>
+  const nokey = !s.llm && s.key && !s.key.set;
+  const cur = `<dl class="hkv"><dt>整理风格</dt><dd${nokey ? ' data-tip="在「设置」里填上大模型的 API Key 就开了"' : ''}>${s.llm ? esc(styleName(s.polish_style || '')) : nokey ? '没填 Key，没开整理' : '没开整理'}</dd>
     <dt>按软件分</dt><dd${B.length ? ` data-tip="箱子里一共放了 ${nb} 个软件"` : ''}>${B.length ? `${B.length} 个箱子` : '还没分'}</dd>
     ${s.dictate_preset === undefined ? '' /* 旧版客户端导出的数据里没有这项 */ : `<dt>说话预设</dt><dd data-tip="没放进箱子的软件，说话时默认按它改；说话时按 ← → 换">${esc(s.dictate_preset || '不改')}</dd>`}</dl>`;
   const ws = DATA.hotwords.map(parseWord).filter(x => x.w);

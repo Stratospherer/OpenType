@@ -14,7 +14,7 @@ import os
 import sys
 from multiprocessing import freeze_support
 
-APP_VERSION = "2.6-mac1"
+APP_VERSION = "2.6-mac2"  # 后台网页、LLM 改了就加一：数据目录里那份才会重新同步
 HOME = os.path.join(
     os.path.expanduser("~"), "Library", "Application Support", "OpenType"
 )
@@ -80,7 +80,8 @@ def _prepare_home():
     if not os.path.exists(env):  # 给用户留个模板：填上 DeepSeek 的 Key 就能整理
         with open(env, "w", encoding="utf-8") as f:
             f.write(
-                "# 填上 DeepSeek 的 API Key（不填就直接上屏识别原文）\n# DEEPSEEK_API_KEY=sk-...\n"
+                "# DeepSeek 的 API Key（不填就直接上屏识别原文）。最方便是在新手引导最后一步或后台「设置」里粘贴（DeepSeek、豆包、元宝都行），连通了马上生效\n"
+                "# 也可以把下一行开头的 # 去掉，sk-... 换成你的 Key，保存后重开 OpenType\n# DEEPSEEK_API_KEY=sk-...\n"
             )
         os.chmod(env, 0o600)
 

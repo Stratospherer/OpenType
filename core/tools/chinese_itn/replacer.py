@@ -13,6 +13,7 @@ from .patterns import pattern
 from .utils import convert_pure_num, strip_unit
 from .sequence_parser import parse_sequence, tokenize, parse_tokens, _BASIC_NUMERIC_TYPES
 from .ranges import is_range_expression, convert_range_expression
+from .times import convert_times, restore_times
 
 
 # ============================================================
@@ -74,7 +75,8 @@ def try_reduce_ratio(tokens, original):
 
 
 def try_reduce_time(tokens, original):
-    """规约时间：十二点三十分五秒 -> 12:30:05"""
+    """「几点几分」：真的时间 chinese_to_num 一开始已经用 convert_times 换成 9:30 了；
+    走到这里还没换的不是时间（「这一点十分重要」的「一点十分」），照原样留着，别再写成 01:10"""
     dot_indices = [idx for idx, t in enumerate(tokens) if t.type == 'DOT']
     min_indices = [idx for idx, t in enumerate(tokens) if t.type == 'MINUTE_SUF']
     if len(dot_indices) != 1 or len(min_indices) != 1:
@@ -121,11 +123,7 @@ def try_reduce_time(tokens, original):
     if min_vals and len(min_vals) == 2 and min_vals[0] in (0, '0'):
         min_vals = [min_vals[1]]
     if hour_vals and len(hour_vals) == 1 and min_vals and len(min_vals) == 1:
-        h_str = str(hour_vals[0]).zfill(2)
-        m_str = str(min_vals[0]).zfill(2)
-        if has_second:
-            return f"{h_str}:{m_str}:{sec_str}"
-        return f"{h_str}:{m_str}"
+        return ''.join(t.char for t in tokens)
     return None
 
 
@@ -302,5 +300,6 @@ def replace(match):
 
 
 def chinese_to_num(original):
-    """主函数：将中文数字转换为阿拉伯数字"""
-    return pattern.sub(replace, original)
+    """主函数：将中文数字转换为阿拉伯数字（时间先统一成 9:30，见 times.py）"""
+    text, kept = convert_times(original)
+    return restore_times(pattern.sub(replace, text), kept)

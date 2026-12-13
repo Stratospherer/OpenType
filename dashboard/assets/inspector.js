@@ -3,6 +3,7 @@ let seg = 'final';          // 一句话里看「整理后 / 对比 / 原话」�
 function renderInsp(quiet) {                         // quiet：改东西时重画，不再放一遍浮上来的动画
   const box = $('#insp'), r = S.view === 'line' && byTs(S.sel);
   box.innerHTML = r ? line(r) : ({ dict, presets, settings }[S.view] || overview)();
+  box.dataset.view = r ? 'line' : S.view;
   box.classList.remove('drawn');                     // quiet 也要拿掉：留着的话新换上的每一块都会再浮上来一遍，看着像整页刷新了
   if (!quiet) { void box.offsetWidth; box.classList.add('drawn'); }
   showMsg();
@@ -38,7 +39,7 @@ function line(r) {
     ${t ? `<div class="timebar"><i style="width:${a / t * 100}%"></i><i class="b" style="width:${b / t * 100}%"></i></div>` : ''}
     <dl class="kv">
       ${preset ? '' : `<dt><i></i>识别 · ${ASR[DATA.settings.asr] || '本机'}</dt><dd>${a.toFixed(2)} 秒</dd>`}
-      ${b ? `<dt><i class="b"></i>${edit ? '改写' : said ? esc(said) : '整理'} · ${LLM[DATA.settings.llm] || 'DeepSeek'}</dt><dd>${b.toFixed(2)} 秒</dd>` : ''}
+      ${b ? `<dt><i class="b"></i>${edit ? '改写' : said ? esc(said) : '整理'}${r.model ? ' · ' + esc(r.model) : ''}</dt><dd>${b.toFixed(2)} 秒</dd>` : ''}
       ${r.dur ? `<dt>说话时长</dt><dd>${r.dur.toFixed(1)} 秒</dd>` : ''}<dt>字数</dt><dd>${r.n || [...(r.out || '')].length} 字</dd>
       ${r.tok_in ? `<dt>token</dt><dd>${r.tok_in} 进 · ${r.tok_out} 出</dd>` : ''}
       ${r.style ? `<dt>整理风格</dt><dd>${esc(r.style)}</dd>` : ''}${said ? `<dt>改写预设</dt><dd>${esc(said)}（说话时按 ← → 选的）</dd>` : ''}
@@ -156,7 +157,7 @@ function settings() {
     <div class="lab">快捷键</div>
     <dl class="kv left set">${sc}<dt>放弃这次</dt><dd><kbd>${esc(keyName(s.cancel_key || 'esc'))}</kbd></dd><dt>选预设</dt><dd data-tip="录音时按"><kbd>←</kbd> <kbd>→</kbd></dd></dl>
     ${aiRows(s, `<span data-tip="${CPM_TIP}">${s.typing_cpm || 50} 字/分钟</span>`, keep)}
-    ${s.llm ? `<div class="lab">整理风格</div><dl class="kv left set"><dt>说的话</dt><dd>${esc(styleName(s.polish_style || ''))}</dd></dl>${boxRow(s)}` : ''}
+    ${s.llm ? `<div class="lab">整理风格</div><dl class="kv left set"><dt>默认风格</dt><dd>${esc(styleName(s.polish_style || ''))}</dd></dl>${boxRow(s)}` : ''}
     <p class="note">从托盘「后台」打开，这里就能直接改。</p>`;
   }
   // 换键：等你按新键的那一行亮着；按的键不能用，就在那一行下面说为什么，接着等（edit.js 的 capture）
@@ -175,7 +176,7 @@ function settings() {
     ${box('cancel', `<div class="keyrow"><span class="kl">放弃这次</span>${chip('cancel', s.cancel_key || 'esc')}<span></span>${wait('cancel') ? stop : '<button class="btn sm" data-act="cap" data-slot="cancel">换键</button>'}</div>`)}
     ${pick}
     ${aiRows(s, `<input class="num" type="number" min="5" max="300" data-pref="typing_cpm" value="${s.typing_cpm || 50}" aria-label="打字速度" data-tip="${CPM_TIP}"> 字/分钟${slotMsg('cpm')}`,
-      s.audio_keep < 0 ? keep : `保留最近 <input class="num" type="number" min="0" max="1000" data-pref="audio_keep" value="${s.audio_keep}" aria-label="录音留几条" data-tip="填 0 全部保留"> 条${slotMsg('keep')}`)}
+      s.audio_keep < 0 ? keep : `保留最近 <input class="num" type="number" min="0" max="1000" data-pref="audio_keep" value="${s.audio_keep}" aria-label="录音留几条" data-tip="填 0 全部保留"> 条${slotMsg('keep')}`, keyRow(s))}
     ${s.llm ? styleRows(s.polish_style || '') : ''}
     <div class="acts"><button class="btn" data-act="reset" data-tip="快捷键、预设、整理风格、打字速度和录音条数回到默认；热词和箱子不动">${ED.reset ? '再点一下：回到默认' : '回到默认设置'}</button>${slotMsg('prefs')}</div>`;
 }
@@ -205,7 +206,7 @@ const styleName = v => (STYLES.find(x => x[1] === v) || ['自己写的'])[0];
 function styleRows(v) {
   const on = STYLES.find(x => x[1] === v);
   return `<div class="lab">整理风格${slotMsg('style')}</div>
-    <div class="keyrow"><span class="kl" data-tip="只管说话的整理，不影响改写预设">说的话</span><span class="mode" role="group" aria-label="整理风格">${STYLES.map(([n, , tip], i) =>
+    <div class="keyrow"><span class="kl" data-tip="没放进箱子的软件都用它；不影响改写预设">默认风格</span><span class="mode" role="group" aria-label="整理风格">${STYLES.map(([n, , tip], i) =>
       `<button data-act="style" data-i="${i}" class="${on && on[0] === n ? 'on' : ''}" data-tip="${tip}">${n}</button>`).join('')}${on ? '' : '<button class="on" disabled>自己写的</button>'}</span></div>
     <div class="ed style"><textarea data-pref="polish_style" maxlength="200" rows="3" aria-label="整理风格"
       placeholder="也可以自己写，比如：整理成完整、通顺的句子">${esc(v)}</textarea></div>
@@ -214,16 +215,24 @@ function styleRows(v) {
 /* 按软件分：在「整理风格」里把软件拖进箱子（styles.js），这里只说分了几个、点了过去 */
 function boxRow(s) {
   const B = s.polish_profiles || [], n = B.reduce((k, b) => k + (b.apps || []).length, 0);
-  return `<div class="keyrow"><span class="kl" data-tip="不同的软件用不同的整理风格">按软件分</span><span class="kn"${B.length ? '' : ' data-tip="所有软件都用上面这个"'}>${B.length ? `${B.length} 个箱子 · ${n} 个软件` : '还没分'}</span>
-    <button class="btn sm" data-act="boxes">${B.length ? '去改' : '去分'}</button></div>`;
+  return `<div class="keyrow"><span class="kl" data-tip="不同的软件用不同的整理风格">按软件分</span><span class="kn"${B.length ? '' : ' data-tip="所有软件都用上面这个"'}>${B.length ? `${B.length} 个箱子 · ${n} 个软件` : '还没分'}</span></div>`;
 }
 
-function aiRows(s, cpm, keep) {
+function aiRows(s, cpm, keep, key = '') {
+  const off = s.key && !s.key.set ? (EDIT ? '没开：先填下面的 Key' : '没开：没填大模型的 API Key') : '没开';
   return `<div class="lab">识别与整理</div>
-    <dl class="kv left set"><dt>识别</dt><dd><span data-tip="在这台电脑上识别">${ASR[s.asr] || s.asr || '—'}</span></dd><dt>整理</dt><dd>${s.llm ? (LLM[s.llm] || esc(s.llm)) : '没开'}</dd>
-      <dt>打字速度</dt><dd>${cpm}</dd></dl>
+    <dl class="kv left set"><dt>识别</dt><dd><span data-tip="在这台电脑上识别">${ASR[s.asr] || s.asr || '—'}</span></dd><dt>整理</dt><dd>${s.llm ? (s.llm_name ? `<span data-tip="接口回复里说的模型名">${esc(s.llm_name)}</span>` : esc(s.key?.vendor || '开着')) : off}</dd>
+      <dt>打字速度</dt><dd>${cpm}</dd></dl>${key}
     <div class="lab">录音与隐私</div>
     <dl class="kv left set"><dt>录音</dt><dd>${keep}</dd><dt>上传</dt><dd><span data-tip="${s.llm ? '只有识别出的文字会发给 DeepSeek 整理，录音不出这台电脑' : '全在这台电脑上'}">${s.llm ? '只传文字' : '不上传'}</span></dd></dl>`;
+}
+
+/* API Key：一行输入栏，里面是打了码的 Key；粘贴新的点「保存」，客户端认出是哪家、连通了才存；连不上给「重试」「排查」（keybox.js）。
+   别家的模型不在这里一家家适配：「用别家的模型」复制一段话，让用户发给自己电脑上的 AI 助手去配 */
+function keyRow(s) {
+  const k = s.key || {};
+  KB.where = s.home || '';
+  return KB.row(k);
 }
 
 /* 右栏里的按钮 */

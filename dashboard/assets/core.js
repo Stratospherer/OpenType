@@ -22,13 +22,13 @@ const appIcon = (p, cls = '') => {
   return ic ? `<img class="aico ${cls}" src="${esc(ic)}" alt="" data-ch="${ch}">` : `<i class="aico ph ${cls}" aria-hidden="true">${ch}</i>`;
 };
 const ASR = { qwen_asr: 'Qwen3-ASR', sensevoice: 'SenseVoice', fun_asr_nano: 'Fun-ASR-Nano', paraformer: 'Paraformer' };
-const LLM = { 'deepseek-flash': 'DeepSeek Flash', 'deepseek-v4-pro': 'DeepSeek V4 Pro' };
 const isEdit = r => !r.raw || r.role === '改写';     // 选中文字后改的：预设改写不存原文；以前说指令改写的记录 role 是「改写」
 const changed = r => r.polished && r.raw && r.raw !== r.out;
 const BASE = location.protocol === 'file:' ? '../' : '/rec/';   // 录音路径以运行目录为根（本机服务上在 /rec/ 下）
 const EDIT = !!window.CW_TOKEN;                       // 从托盘打开（本机服务）才能改；直接双击打开的只能看
 const ED = { word: null, rule: null, preset: null, cap: null, list: null, msg: null };   // 右栏里正在改的东西
 const editing = () => ED.word !== null || ED.rule !== null || ED.preset !== null || !!ED.cap
+  || (typeof KB !== 'undefined' && (KB.typed != null || KB.st?.ph === 'busy'))      // API Key 那一栏粘了还没存、正在测（keybox.js）
   || !!document.activeElement?.closest?.('#insp input, #insp textarea');
 const NARROW = 660;                                   // 「说过的话」这页窄于它：右栏改成盖在上面的一层（和 fit.css 的 @container page 同一条线）
 const narrow = () => $('#page').clientWidth <= NARROW;

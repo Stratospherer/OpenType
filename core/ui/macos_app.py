@@ -276,6 +276,29 @@ class _Ticker(NSObject):
         pass  # 主线程隔一会儿跑一下 Python：Ctrl+C（SIGINT）的处理函数才有机会执行
 
 
+def _edit_menu(app):
+    """主菜单里放一个「编辑」：WKWebView 里的 ⌘V / ⌘C / ⌘A 靠它的快捷键才生效（后台里粘贴 Key、引导里的框）。
+    只有菜单栏图标的程序不显示这个菜单，快捷键照样能用"""
+    try:
+        main = NSMenu.alloc().init()
+        top = NSMenuItem.alloc().init()
+        main.addItem_(top)
+        edit = NSMenu.alloc().initWithTitle_("编辑")
+        for title, sel, key in (
+            ("撤销", "undo:", "z"),
+            ("重做", "redo:", "Z"),  # 大写 = ⇧⌘Z
+            ("剪切", "cut:", "x"),
+            ("拷贝", "copy:", "c"),
+            ("粘贴", "paste:", "v"),
+            ("全选", "selectAll:", "a"),
+        ):
+            edit.addItemWithTitle_action_keyEquivalent_(title, sel, key)
+        top.setSubmenu_(edit)
+        app.setMainMenu_(main)
+    except Exception as e:
+        logger.warning(f"编辑菜单没建成（⌘V 可能粘不进后台的框）: {e}")
+
+
 class _AppDelegate(NSObject):
     on_reopen = None
 
@@ -294,6 +317,7 @@ def run(loop, coro, on_exit=None, on_reopen=None):
     delegate.on_reopen = on_reopen
     app.setDelegate_(delegate)
     _keep.append(delegate)
+    _edit_menu(app)
 
     def bg():
         import asyncio

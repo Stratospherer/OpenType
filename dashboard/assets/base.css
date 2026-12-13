@@ -60,3 +60,23 @@ kbd { font: 500 11.5px var(--num); padding: 0 6px; border-radius: 5px; color: va
 
 @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(226, 85, 63, .55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(226, 85, 63, 0); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* API Key 那一栏（keybox.js，后台「设置」和新手引导最后一步共用）：一行输入栏，里面是打了码的 Key；下面一行是连通了没有 */
+.kin { width: 100%; min-width: 0; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .22);
+  font: 12.5px var(--num); letter-spacing: .02em; color: var(--ink); outline: 0; }
+.kin:focus { border-color: rgba(255, 255, 255, .32); box-shadow: 0 0 0 3px rgba(255, 255, 255, .06); }
+.kin.hide { -webkit-text-security: disc; }   /* 粘了新的 Key：盖成圆点（不用 type=password，免得浏览器弹「保存密码」） */
+.kin::placeholder { font-family: var(--sans); letter-spacing: 0; color: var(--ink-3); opacity: .7; }
+.kb-st { min-height: 26px; }
+.kst { font-size: 12px; line-height: 1.5; color: var(--ink-3); } .kst.ok { color: var(--ok); } .kst.bad { color: #f0a796; } .kst.busy { color: var(--ink-2); }
+
+/* 「提示词已经复制好」的弹窗 */
+.kdlg { width: min(440px, calc(100vw - 40px)); padding: 20px 22px 18px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px;
+  background: var(--bg); color: var(--ink); font-size: 13px; line-height: 1.7; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6); }
+.kdlg::backdrop { background: rgba(0, 0, 0, .45); }
+.kdlg h3 { margin: 0 0 6px; font-size: 15px; font-weight: 500; }
+.kdlg p { margin: 0 0 12px; color: var(--ink-2); }
+.kdlg textarea { width: 100%; resize: none; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(0, 0, 0, .22);
+  font: 12px/1.6 var(--sans); color: var(--ink-2); outline: 0; }
+.kdlg-b { display: flex; justify-content: flex-end; margin-top: 12px; }
+.kdlg-b button { height: 30px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font-size: 12.5px; cursor: pointer; }

@@ -1,8 +1,9 @@
 # coding: utf-8
 """
-后台里改设置：热词、替换规则、改写预设、开始 / 结束键、放弃键、打字速度、录音留几条、整理风格（含按软件分的箱子）
+后台里改设置：热词、替换规则、改写预设、开始 / 结束键、放弃键、打字速度、录音留几条、整理风格（含按软件分的箱子）、大模型的 API Key
 
 - 热词和规则直接写回 hot.txt / hot-rule.txt（注释和分组都留着），写完马上重新加载
+- 大模型的 API Key：认出是哪家、连通了才写回 .env（只改那一行），换了家再写 settings.json 的 llm_api，马上生效
 - 其它的存 settings.json（只存和 config_client.py 默认值不一样的），改完马上生效，不用重启
 后台页面通过 dashboard_server 调这里的 handle(action, body)
 """
@@ -234,6 +235,71 @@ def clean_tray(items) -> list:
     return out
 
 
+# ---------- 大模型的 API Key：认出是哪家、真的连一次，连通了才写进 .env（只改那一行）；换了家写 settings.json 的 llm_api ----------
+_KEY_FORM = re.compile(r'^[A-Za-z0-9._-]{16,300}$')
+
+
+def env_path() -> Path:
+    return Path(config_client.BASE_DIR) / '.env'            # Windows：程序文件夹；Mac：~/Library/Application Support/OpenType
+
+
+def key_status(provider: str = '') -> dict:
+    """后台显示用：打了码的 Key、哪家（provider：现在用的，见 history._settings）、放在哪个变量；完整的 Key 不发给页面"""
+    from .llm.llm_role_loader import key_env
+    from .llm.llm_vendors import VENDORS, mask
+    env = key_env()
+    k = os.environ.get(env, '') if env else ''
+    v = VENDORS.get(provider)
+    return {'set': bool(k), 'mask': mask(k) if k else '', 'env': env, 'vendor': v.name if v else provider,
+            'builtin': bool(v) or not provider, 'file': str(env_path())}
+
+
+def clean_key(v) -> str:
+    v = ''.join(str(v or '').split()).strip('"\'')           # 复制时带进来的空格、换行、引号
+    v = v.split('=')[-1]                                     # 整行贴进来的：DEEPSEEK_API_KEY=sk-...
+    if v and not _KEY_FORM.match(v):
+        raise Invalid('这不像 API Key：看看有没有复制全')
+    return v
+
+
+def write_env(var: str, value: str) -> None:
+    """.env 里 var 那一行改成 var=value（没有就加在最后）；别的行、注释、BOM、换行照留"""
+    path = env_path()
+    line_rx = re.compile(r'^\s*(#\s*)?' + re.escape(var) + r'\s*=')     # Mac 的模板里这行是注释掉的：# DEEPSEEK_API_KEY=sk-...
+    with _file_lock:
+        try:
+            raw = path.read_bytes()
+        except FileNotFoundError:
+            raw = b''
+        bom = raw.startswith(b'\xef\xbb\xbf')                # 记事本存过的可能带 BOM：照留
+        try:
+            text = (raw[3:] if bom else raw).decode('utf-8')
+        except UnicodeDecodeError:
+            text = raw.decode('gbk', errors='replace')       # 旧记事本按 ANSI 存的：读出来，存回 UTF-8
+        nl = '\r\n' if '\r\n' in text else '\n' if text else os.linesep
+        lines = text.replace('\r\n', '\n').split('\n') if text else []
+        hits = [i for i, l in enumerate(lines) if line_rx.match(l)]
+        live = [i for i in hits if not lines[i].lstrip().startswith('#')]
+        new = f'{var}={value}'
+        if live or hits:
+            lines[(live or hits)[0]] = new                   # 读的时候第一行算数（config_client._load_env_file），改它
+        else:
+            while lines and lines[-1] == '':
+                lines.pop()
+            lines.append(new)
+        while lines and lines[-1] == '':
+            lines.pop()
+        tmp = path.with_name('.env.tmp')
+        try:
+            tmp.write_bytes((b'\xef\xbb\xbf' if bom else b'') + (nl.join(lines) + nl).encode('utf-8'))
+            if os.name != 'nt':
+                os.chmod(tmp, 0o600)                         # 只有自己能读
+            os.replace(tmp, path)
+        except OSError as e:
+            tmp.unlink(missing_ok=True)
+            raise Invalid(f'.env 写不进去（{e.strerror or e}）：OpenType 放在只读的文件夹里的话，挪到别处再试')
+
+
 # ---------- settings.json ----------
 def _plain(k, v):
     if k == 'edit_presets':
@@ -274,8 +340,8 @@ class SettingsEditor:
         self.hot, self.rule = self.base / 'hot.txt', self.base / 'hot-rule.txt'
 
     ACTIONS = ('state', 'word', 'word-del', 'rule', 'rule-del', 'presets', 'keys', 'capture', 'capture-cancel', 'prefs', 'reset',
-               'live', 'welcome', 'open-dash', 'practice', 'profiles', 'tray', 'apps', 'hot-restore', 'tone')
-    READ_ONLY = ('state', 'capture', 'capture-cancel', 'live', 'welcome', 'open-dash', 'practice', 'apps', 'tone')
+               'live', 'welcome', 'open-dash', 'practice', 'profiles', 'tray', 'apps', 'hot-restore', 'tone', 'key', 'key-test')
+    READ_ONLY = ('state', 'capture', 'capture-cancel', 'live', 'welcome', 'open-dash', 'practice', 'apps', 'tone', 'key-test')
 
     def handle(self, action: str, body: dict) -> dict:
         if action not in self.ACTIONS:
@@ -332,7 +398,7 @@ class SettingsEditor:
         styles = [clean_style(s) for s in styles]
         llm = getattr(self.app, 'llm', None)
         if not Config.llm_enabled or not llm or not llm.default_role.enabled:
-            raise Invalid('要先在 .env 里填 DeepSeek 的 Key')
+            raise Invalid('要先在后台「设置」里填大模型的 API Key')
         from concurrent.futures import ThreadPoolExecutor
         from .llm.llm_output_typing import tidy_list
         role = llm.default_role
@@ -349,6 +415,63 @@ class SettingsEditor:
             logger.warning(f'新手引导：按箱子整理失败: {e}')
             raise Invalid('连不上 DeepSeek，等一下再试')
         return {'outs': outs}
+
+    def do_key(self, b):
+        """后台「设置」、新手引导最后一步里粘贴的 API Key：认出是哪家，真的连一次，连通了才存（.env 里那一行；
+        换了家再写 settings.json 的 llm_api），马上生效不用重启。没连通什么都不改，把为什么告诉页面（页面上给「重试」「排查」）"""
+        from .llm.llm_vendors import VENDORS, Vendor, clean_api, connect, detect, remember
+        key = clean_key(b.get('key'))
+        if not key:
+            raise Invalid('先把 Key 粘进来')
+        api = clean_api(Config.llm_api)
+        cands = [VENDORS[v] for v in detect(key)]
+        if api and api['provider'] not in VENDORS and api['key_env']:      # 自己配的别家（llm_api 手写的）：也拿它试
+            cands.append(Vendor(api['provider'], api['provider'], api['key_env'], api['api_url'], (api['model'],), ''))
+        if not cands:
+            raise Invalid('认不出这是哪家的 Key：DeepSeek、豆包、元宝的直接粘贴就行；别家的点「排查」，让你电脑上的 AI 助手帮你配')
+        role = self.app.llm.default_role if getattr(self.app, 'llm', None) else None
+        ds_model = role.model if role and not api and role.provider == 'deepseek' else ''
+        tried = [connect(v, key, ds_model) for v in cands[:1]]
+        for v in cands[1:]:
+            if tried[-1]['ok']:
+                break
+            tried.append(connect(v, key, ds_model))
+        r = tried[-1] if tried[-1]['ok'] else next((t for t in tried if t['kind'] != 'auth'), tried[0])
+        if not r['ok']:
+            logger.info(f'后台：Key 没连通（{r["name"]} / {r["model"]}）：{r["error"]}')
+            return {'fail': r}
+        write_env(r['env'], key)
+        os.environ[r['env']] = key
+        from types import SimpleNamespace
+        remember(SimpleNamespace(provider=r['vendor'], api_url='' if r['vendor'] == 'deepseek' else r['url'], model=r['model']), r.get('reported', ''))
+        if r['vendor'] == 'deepseek':
+            Config.llm_api = {}                                             # 回到 default.py（DeepSeek）
+        elif r['vendor'] in VENDORS:
+            Config.llm_api = {'provider': r['vendor'], 'api_url': r['url'], 'model': r['model'], 'key_env': r['env']}
+        save_settings()
+        logger.info(f'后台：Key 连通了，整理改用 {r["name"]} / {r["model"]}（{r["secs"]} 秒）')
+        return {'ok': r, 'settings': self.app.history._settings()}
+
+    def do_key_test(self, b):
+        """测一下现在存着的 Key 连不连得通（什么都不改）"""
+        from .llm.llm_constants import APIConfig
+        from .llm.llm_role_loader import key_env
+        from .llm.llm_vendors import VENDORS, ping, remember
+        role = self.app.llm.default_role if getattr(self.app, 'llm', None) else None
+        env = key_env()
+        key = os.environ.get(env, '') if env else ''
+        if not role or not role.module_name:
+            raise Invalid('大模型配置读不了：看看 LLM/default.py')
+        if not key and role.provider not in ('ollama', 'lmstudio'):
+            raise Invalid('还没填 Key')
+        v = VENDORS.get(role.provider)
+        url = role.api_url or APIConfig.DEFAULT_API_URLS.get(role.provider, '')
+        r = ping(role.provider, url, role.model, key, v.name if v else role.provider, v.console if v else '')
+        r.update(vendor=role.provider, name=v.name if v else role.provider, url=url, model=role.model, env=env)
+        if r['ok']:
+            remember(role, r.get('reported', ''))
+            return {'ok': r, 'settings': self.app.history._settings()}
+        return {'fail': r}
 
     def _words_only(self):
         return {'hotwords': read_lines(self.hot)}
@@ -518,10 +641,10 @@ class SettingsEditor:
         return {'apps': apps, 'tray': Config.tray_apps}
 
     def do_reset(self, b):
-        """预设、键、打字速度、录音条数、默认整理风格回到 config_client.py 的默认值（热词、按软件分的箱子、托盘里的软件不动）"""
+        """预设、键、打字速度、录音条数、默认整理风格回到 config_client.py 的默认值（热词、按软件分的箱子、托盘里的软件、用哪家的大模型不动）"""
         D = config_client.DEFAULTS
         shortcuts = [dict(s) for s in D['shortcuts'] if s.get('enabled', True)]
-        keys = [k for k in config_client.EDITABLE if k not in ('polish_profiles', 'tray_apps')]
+        keys = [k for k in config_client.EDITABLE if k not in ('polish_profiles', 'tray_apps', 'llm_api')]
         old = {k: getattr(Config, k) for k in keys}
         for k in keys:
             setattr(Config, k, [dict(s) for s in D['shortcuts']] if k == 'shortcuts' else D[k])

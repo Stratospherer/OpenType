@@ -12,7 +12,7 @@ import traceback
 from typing import Callable, Optional, Dict, Any, List, Tuple
 from .llm_role_config import RoleConfig
 from .llm_client_pool import ClientPool
-from .llm_constants import estimate_tokens
+from .llm_constants import APIConfig, estimate_tokens
 from .llm_exceptions import (
     APIException,
     wrap_openai_error, OpenAIErrorWrapper,
@@ -22,11 +22,11 @@ from . import logger
 
 
 class TokenCount(int):
-    """输出 token 数（照常当 int 用），顺带记下输入 token 数和命中缓存的输入 token 数"""
+    """输出 token 数（照常当 int 用），顺带记下输入 token 数、命中缓存的输入 token 数、接口回复里说的模型名（model）"""
 
-    def __new__(cls, output=0, prompt=0, cached=0):
+    def __new__(cls, output=0, prompt=0, cached=0, model=''):
         obj = super().__new__(cls, output)
-        obj.prompt, obj.cached = prompt, cached
+        obj.prompt, obj.cached, obj.model = prompt, cached, model
         return obj
 
 
@@ -175,9 +175,11 @@ class LLMProcessor:
 
         # Token 估算兜底（针对 Ollama 等不返回 usage 的提供商）
         if total_tokens == 0 and full_response:
-            total_tokens = TokenCount(estimate_tokens(full_response),
-                                      getattr(total_tokens, 'prompt', 0), getattr(total_tokens, 'cached', 0))
+            total_tokens = TokenCount(estimate_tokens(full_response), getattr(total_tokens, 'prompt', 0),
+                                      getattr(total_tokens, 'cached', 0), getattr(total_tokens, 'model', ''))
             result = (full_response, total_tokens, generation_time)
+        from .llm_vendors import remember
+        remember(role_config, getattr(total_tokens, 'model', ''))      # 后台显示的模型名：接口回的是什么就是什么
 
         return result
 
@@ -211,11 +213,13 @@ class LLMProcessor:
 
         # 3. 迭代处理
         full_response, total_tokens, generation_start_time = "", 0, None
-        
+        model = ''
+
         for chunk in stream:
             if should_stop_check and should_stop_check():
                 break
 
+            model = model or getattr(chunk, 'model', '') or ''
             if hasattr(chunk, 'message') and chunk.message.content:
                 content = chunk.message.content
                 full_response += content
@@ -228,7 +232,7 @@ class LLMProcessor:
                 total_tokens = getattr(chunk, 'eval_count', 0)
 
         generation_time = time.time() - generation_start_time if generation_start_time else 0.0
-        return full_response.strip(), total_tokens, generation_time
+        return full_response.strip(), TokenCount(total_tokens or 0, model=model), generation_time
 
     def _process_openai_stream(
         self,
@@ -243,21 +247,24 @@ class LLMProcessor:
         params = self._build_request_params(role_config, messages)
         params['stream'] = True
 
-        if not role_config.enable_thinking:
+        if not role_config.enable_thinking and role_config.provider in APIConfig.THINKING_OFF and 'extra_body' not in params:
             params['extra_body'] = {"thinking": {"type": "disabled"}}
-        if role_config.provider in ('openai', 'deepseek'):
+        if role_config.provider in ('openai', 'deepseek', 'volcengine', 'tokenhub'):
             params['stream_options'] = {'include_usage': True}   # 流式结束时带上 token 用量
 
         stream = client.chat.completions.create(**params)
 
         full_response, total_tokens, generation_start_time = "", 0, None
         prompt_tokens = cached_tokens = 0
+        model = ''
 
         for chunk in stream:
             if should_stop_check and should_stop_check():
                 try: stream.close()
                 except: pass
                 break
+
+            model = model or getattr(chunk, 'model', '') or ''      # 接口说这次是哪个模型回的（有的服务带版本号）
 
             if chunk.choices and chunk.choices[0].delta.content:
                 content = chunk.choices[0].delta.content
@@ -276,4 +283,4 @@ class LLMProcessor:
                                  or getattr(getattr(u, 'prompt_tokens_details', None), 'cached_tokens', 0) or 0)
 
         generation_time = time.time() - generation_start_time if generation_start_time else 0.0
-        return full_response.strip(), TokenCount(total_tokens, prompt_tokens, cached_tokens), generation_time
+        return full_response.strip(), TokenCount(total_tokens, prompt_tokens, cached_tokens, model), generation_time

@@ -110,6 +110,9 @@ class ClientConfig:
                                 # 在箱子里的软件每次都先回到箱子的风格（这次换的只管这一句）。空 = 不改
     tray_apps = None            # 后台「整理风格」下面托盘里放着的软件（exe 名小写，按顺序）。None = 还没挑过：第一次打开时挑十个左右
                                 # （常拿来打字的 + 最近打开过的），之后只跟着你拖进拖出、丢进垃圾桶变，不会每次都不一样
+    llm_api = {}                # 整理用哪家的大模型：空 = 照 LLM/default.py（DeepSeek）；后台「设置」里填了豆包、元宝的 Key 会写这一项，
+                                # 也可以手写别家的：{'provider': 'openai', 'api_url': 'https://…/v1', 'model': '…', 'key_env': '放 Key 的环境变量名'}
+                                # （见 core/client/llm/llm_vendors.py；Key 本身放 .env）
     audio_name_len = 20         # 将录音识别结果的前多少个字存储到录音文件名中，建议不要超过200
     
     context = ''                # 提示词上下文，发给识别模型（Qwen3-ASR / Fun-ASR-Nano），例如写上人名、地名、专业术语
@@ -145,7 +148,7 @@ class ClientConfig:
 
 
 # 后台里改过的设置存在 settings.json，盖在上面这些默认值上（删掉这个文件 = 回到上面的默认值）
-EDITABLE = ('shortcuts', 'cancel_key', 'edit_presets', 'typing_cpm', 'audio_keep', 'polish_style', 'polish_profiles', 'dictate_preset', 'tray_apps')
+EDITABLE = ('shortcuts', 'cancel_key', 'edit_presets', 'typing_cpm', 'audio_keep', 'polish_style', 'polish_profiles', 'dictate_preset', 'tray_apps', 'llm_api')
 DEFAULTS = {k: getattr(ClientConfig, k) for k in EDITABLE}
 SETTINGS_FILE = os.path.join(BASE_DIR, 'settings.json')
 

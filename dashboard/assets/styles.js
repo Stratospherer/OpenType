@@ -387,7 +387,6 @@
     sv.hidden = true; document.body.classList.remove('sv-on');
     refreshLights();
   }
-  $('#insp').addEventListener('click', e => { if (e.target.closest('[data-act="boxes"]')) go('styles'); });   // 设置里「按软件分」
 
   /* 键盘（整理风格开着时先到这里）：/ 找软件，Esc 一层层退；图标或搜到的格子上：按数字放进第几个箱子，退格 / Delete 从箱子里拿出来，不在箱子里的就丢掉 */
   addEventListener('keydown', e => {

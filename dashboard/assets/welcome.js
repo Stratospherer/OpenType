@@ -111,6 +111,13 @@ function bye() {
 }
 next.addEventListener('click', () => (cur === STEPS.length - 1 ? bye() : go(cur + 1)));
 addEventListener('pagehide', () => restoreSay(true));      // 直接关掉窗口：练「换预设」改了的也放回去
+addEventListener('focus', () => {                           // 没 Key：去后台「设置」填好了再切回来，这几步接着就能练
+  if (!CFG.llm) api('state').then(st => { if (st?.settings?.llm) { keyed(st.settings); if (cur >= 0) idle(); } }).catch(() => {});
+});
+/* 最后一步那一栏（keybox.js）：Key 存好了，前面那几步也就能练了 */
+const keyed = s => { CFG.llm = !!s.llm; CFG.key = s.key; CFG.model = s.llm_name || ''; };
+KB.onSettings = keyed;
+KB.wire(card, () => CFG.key || {}, () => { const w = $('#card .wkey'); if (w) w.outerHTML = wkey(); }, api);
 prev.addEventListener('click', () => go(cur - 1));
 $('#close').addEventListener('click', bye);
 dots.addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) go(+d.dataset.i); });
@@ -128,6 +135,7 @@ dots.addEventListener('click', e => { const d = e.target.closest('.dot'); if (d)
       CFG.llm = !!s.llm;
       CFG.fixAt = (s.presets || []).findIndex(p => p.ask === null);   // 「纠错」：要求是空的那个预设
       CFG.say0 = s.dictate_preset || '';
+      CFG.key = s.key; CFG.model = s.llm_name || ''; KB.where = s.home || '';
     }
     if (st && st.hotwords) CFG.hot = st.hotwords.length;
   } catch {}

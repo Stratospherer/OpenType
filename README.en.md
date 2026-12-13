@@ -24,7 +24,7 @@ Windows 10 / 11 · macOS (Apple silicon) · based on [CapsWriter-Offline](https:
 
 - **Speak to type anywhere**: works in chat apps, browsers, editors, and terminals. Speech recognition runs locally with no internet required.
 - **Live text while you speak**: a compact glass capsule sits at the bottom of the screen with recognized words floating above it, then pastes the finished sentence at your cursor.
-- **Clean-up that keeps your words**: removes fillers and false starts, adds punctuation, formats lists into numbered items, and splits long speech into paragraphs. Powered by DeepSeek (optional; works offline as raw transcription without an API key).
+- **Clean-up that keeps your words**: removes fillers and false starts, adds punctuation, formats lists into numbered items, and splits long speech into paragraphs. Powered by DeepSeek, Doubao or Yuanbao (optional; works offline as raw transcription without an API key).
 - **A tone per app**: drag app icons into "boxes" in the dashboard and give each box a one-line tone: structured bullet points for AI tools, casual for chat, formal for documents.
 - **Switch presets mid-sentence**: press ← → while speaking to switch presets (Formal, Translate, Shorten, or your own) and rewrite the sentence automatically before pasting.
 - **Edit selected text**: select text, tap the hotkey and speak to replace it, or pick a preset with ← → without speaking.
@@ -43,7 +43,7 @@ Windows 10 / 11 · macOS (Apple silicon) · based on [CapsWriter-Offline](https:
 
 1. Download `OpenType-Windows-*.zip` (offline model included) from [Releases](../../releases) and unzip it to a permanent folder.
 2. Run `创建桌面快捷方式.bat` to create a desktop shortcut, then launch OpenType (first model load takes ~15 seconds).
-3. Optional: add your [DeepSeek](https://platform.deepseek.com) API key after `DEEPSEEK_API_KEY=` in `.env` and restart.
+3. Optional: paste a [DeepSeek](https://platform.deepseek.com), [Doubao (Volcengine Ark)](https://console.volcengine.com/ark) or [Yuanbao (Tencent TokenHub)](https://console.cloud.tencent.com/tokenhub) API key into the API Key field in Settings or on the last onboarding step. The provider is detected automatically and the key is saved once a test request succeeds; it applies right away. If it fails, the 排查 (troubleshoot) button copies a short prompt for your local AI assistant. For Kimi, GLM, OpenAI or a local Ollama, use 用别家的模型 (another provider) in Settings.
 
 ### macOS (Apple silicon)
 
@@ -66,7 +66,7 @@ You can customize the hotkey anytime in Dashboard → Settings.
 
 ## Privacy
 
-Audio recording and speech recognition stay completely on your machine. If you add a DeepSeek API key, only the recognized text is sent to DeepSeek for cleanup, never your audio. History, hotwords, and settings are stored locally on your computer only.
+Audio recording and speech recognition stay completely on your machine. If you add an API key, only the recognized text is sent to that provider (DeepSeek, Doubao or Yuanbao) for cleanup, never your audio. History, hotwords, and settings are stored locally on your computer only.
 
 ## Credits
 

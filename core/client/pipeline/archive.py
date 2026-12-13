@@ -59,6 +59,7 @@ def archive(app, u, llm_result, pasted: bool) -> None:
             asr_t=round(u.delay, 2), llm_t=round(llm_result.polish_time, 2) if processed else 0,
             polished=processed, audio=audio,
             tok_in=tok_in, tok_out=tok_out, tok_cache=getattr(tokens, 'cached', 0),
+            **({'model': tokens.model} if processed and getattr(tokens, 'model', '') else {}),   # 接口回复里说的模型名
         )
         # 盯着输入框：你把哪个词改掉了，就记进热词（识别原文留在内存里，「纠错」时用来找认错的样子）
         app.learner.watch(final if pasted else '', u.app, raw=u.raw)   # 结果在剪贴板里、没上屏的不用盯

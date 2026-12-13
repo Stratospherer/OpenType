@@ -23,7 +23,8 @@ class APIConfig:
         'deepseek': 'https://api.deepseek.com/v1',
         'moonshot': 'https://api.moonshot.cn/v1',
         'zhipu': 'https://open.bigmodel.cn/api/paas/v4',
-        'volcengine': 'https://ark.cn-beijing.volces.com/api/v3',
+        'volcengine': 'https://ark.cn-beijing.volces.com/api/v3',   # 豆包（火山方舟）
+        'tokenhub': 'https://tokenhub.tencentmaas.com/v1',          # 腾讯 TokenHub（元宝 / 混元；老的混元接口 2026-09 停了）
         'cerebras': 'https://api.cerebras.ai/v1',
     }
 
@@ -46,6 +47,8 @@ class APIConfig:
         'lmstudio': 2.0,     # LM Studio 本地模型
         'openai': 2.0,       # OpenAI API
         'deepseek': 4.0,     # DeepSeek API（高峰期首字偶尔超过 2 秒）
+        'volcengine': 5.0,   # 豆包：关了思考首字也要 1.5～2 秒
+        'tokenhub': 5.0,     # 腾讯 TokenHub：首字 1～1.5 秒
         'moonshot': 2.0,     # Moonshot API
         'zhipu': 2.0,        # 智谱 API
         'cerebras': 2.0,     # Cerebras API
@@ -55,6 +58,9 @@ class APIConfig:
 
     # 默认超时（用于未列出的 provider）
     DEFAULT_TIMEOUT = 2.0
+
+    # 认「thinking: {type: disabled}」这个参数的（关掉思考，整理更快）；别家（OpenAI、Kimi……）带上它会报错，就不带
+    THINKING_OFF = ('deepseek', 'zhipu', 'volcengine', 'tokenhub')
 
 
 # ==================== Token 估算工具 ====================

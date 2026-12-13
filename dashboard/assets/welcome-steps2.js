@@ -9,7 +9,7 @@ STEPS.push({
   body: () => head('改写：选中，再选一个预设',
     `选中字，${CFG.hold ? '按住' : '单击'} ${kb(CFG.key)}，${kb('←')} ${kb('→')} 选预设，再${CFG.hold ? '松开' : '单击'}就照它改。<br>不选预设就是普通说话：说的话直接换掉选中的字。`)
     + tryBox('', '重新选中', cue('不用开口', `选「${esc(CFG.presets[demoPick()] || '正式')}」试试`, `${kb('→')} 选预设`)),
-  idle: () => !CFG.llm ? '改写要先在 .env 里填 DeepSeek 的 Key（见「使用说明.txt」），这步可以先跳过'
+  idle: () => !CFG.llm ? `改写要先填大模型的 API Key（${NOKEY}），这步可以先跳过`
     : `字已经选好了：${goHow()}，按 ${kb('→')} 选预设`,
   enter() { $('#t').value = EDIT_OLD; reselect(); },
   async demo(w) {
@@ -82,7 +82,7 @@ STEPS.push({
     `改对认错的字，全选这句，${fixHow()}。它会对比当初听到的，把这个词记进热词。<br>`
     + `在浏览器、Claude 这类读得到输入框的软件里，改完直接发出去它也会自己记；这一步是手动的办法，哪个软件都能用。`)
     + tryBox('', '全选', cue('不用开口', `把 ${FIX_OLD} 改成 ${FIX_NEW}`, `再选「纠错」`)),
-  idle: () => !CFG.llm ? '纠错要先在 .env 里填 DeepSeek 的 Key（见「使用说明.txt」），这步可以先跳过'
+  idle: () => !CFG.llm ? `纠错要先填大模型的 API Key（${NOKEY}），这步可以先跳过`
     : CFG.fixAt < 0 ? '预设里没有「纠错」了：可以在后台「改写预设」里加回来'
     : `改对、全选，再${CFG.hold ? '按住' : '单击'} ${kb(CFG.key)} 选「纠错」`,
   enter() {
@@ -176,7 +176,7 @@ STEPS.push({
     `同一句话，发给朋友和发给同事，语气不一样。上面两个箱子是做好的：把软件拖进去，再说一句话，看两个箱子各打出什么。`)
     + tryBox('说完，这里是没放进箱子的软件里打出的样子', '', cue('试着说', `「${TONE_SAID}」`, '说别的也行')),
   idle: () => !toneReady() ? '把上面的软件拖进箱子（按一下也行），两个箱子都放一个'
-    : !CFG.llm ? '上面是示例：要用你说的话试，得先在 .env 里填 DeepSeek 的 Key'
+    : !CFG.llm ? `上面是示例：要用你说的话试，得先填大模型的 API Key（${NOKEY}）`
     : `点一下框里，${goHow()}，说一句话`,
   enter() {
     TONE.at = {}; TONE.outs = null; TONE.wait = TONE.fresh = TONE.eg = false; restage();
@@ -204,7 +204,7 @@ STEPS.push({
     if (e.kind !== 'result') return;
     const got = added(ST.before || '', await settle()).trim();
     if (!got) { stat('warn', '没打进下面的框里：点一下框，再说一次'); return resume(); }
-    if (!CFG.llm) return stat('warn', '要看两种语气，得先在 .env 里填 DeepSeek 的 Key（见「使用说明.txt」）');
+    if (!CFG.llm) return stat('warn', `要看两种语气，得先填大模型的 API Key（${NOKEY}）`);
     TONE.wait = true; TONE.outs = null; TONE.eg = false; restage();
     stat('busy', '在按两个箱子的语气各整理一遍…');
     let outs;
@@ -273,7 +273,7 @@ function tonePlace(k, to, from, keyboard = false) {
   const bx = to >= 0 && $(`#card .st-tone .bx[data-i="${to}"]`);
   if (bx) { bx.classList.add('has'); setTimeout(() => bx.classList.remove('has'), 520); }
   if (keyboard && b) b.focus({ preventScroll: true });
-  if (TONE.eg && toneReady() && !DONE.has('tone')) win('上面是示例。填了 DeepSeek 的 Key，就是你说的话按两个箱子各整理一遍');
+  if (TONE.eg && toneReady() && !DONE.has('tone')) win('上面是示例。填了大模型的 API Key，就是你说的话按两个箱子各整理一遍');
   else if (!ST.won) idle();
 }
 function ghost(from, into) {                     // 演示用：一颗半透明的图标沿弧线飘进箱子（真的那颗不动）
@@ -300,7 +300,7 @@ STEPS.push({
   body: () => head('都会了',
     `以后点一下右下角托盘里的这个图标，就能打开后台：说过的话、热词、整理风格、预设、快捷键都在那，能直接改。右键菜单里的「新手引导」能再看一遍这里。`)
     + `<ul class="recap" data-in style="--i:3">${STEPS.filter(s => s.practice).map(s => `<li class="${DONE.has(s.id) ? 'ok' : ''}"><i></i>${esc(s.label)}</li>`).join('')}</ul>
-    <button class="dash" id="dash" type="button" data-in style="--i:4">打开后台看看</button>`,
+    ${wkey(true)}<button class="dash" id="dash" type="button" data-in style="--i:5">打开后台看看</button>`,
   enter() {
     $('#dash').addEventListener('click', () => api('open-dash').then(() => { $('#dash').textContent = '后台打开了'; }, () => { $('#dash').textContent = '没打开：点托盘图标试试'; }));
     setTimeout(glint, 350);
@@ -316,6 +316,10 @@ STEPS.push({
     win.classList.remove('on'); t.classList.remove('lit'); await w(900);
   },
 });
+/* 最后一步填 API Key：和后台「设置」里那一栏一样（keybox.js）：粘贴 → 认是哪家、测连通 → 连通了才存；连不上给「重试」「排查」 */
+const wkey = (anim = false) => `<div class="wkey"${anim ? ' data-in style="--i:4"' : ''}>
+    <p class="wk-h">${CFG.llm ? `整理用的是 ${esc(CFG.model || CFG.key?.vendor || '大模型')}，想换就粘贴新的 Key` : '最后一步：填上大模型的 API Key，说的话才会被整理，改写、纠错、语气也才能用'}</p>
+    ${KB.row(CFG.key || {})}</div>`;
 function wave() {                                // 后台里那条声纹：随手画一段起伏
   let d = 'M0 13';
   for (let x = 4; x <= 200; x += 4) d += ` L${x} ${(13 + Math.sin(x * .19) * Math.sin(x * .043) * 10).toFixed(1)}`;

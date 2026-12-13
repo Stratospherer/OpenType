@@ -137,7 +137,8 @@ def _ask(system, user, max_tokens=60, timeout=6, usage=None):
         client = OpenAI(base_url=role.api_url or APIConfig.DEFAULT_API_URLS.get(role.provider),
                         api_key=role.api_key, timeout=timeout, max_retries=1)
         resp = client.chat.completions.create(
-            model=role.model, temperature=0, max_tokens=max_tokens, extra_body={'thinking': {'type': 'disabled'}},
+            model=role.model, temperature=0, max_tokens=max_tokens,
+            extra_body={'thinking': {'type': 'disabled'}} if role.provider in APIConfig.THINKING_OFF else None,
             messages=[{'role': 'system', 'content': system}, {'role': 'user', 'content': user}])
         u = resp.usage
         if usage is not None and u:

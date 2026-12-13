@@ -47,7 +47,7 @@ Windows 和 Mac 用同一份代码。和系统打交道的部分按 `sys.platfor
 
 3. **模型**：和 Windows 版是同一份。从 Windows 安装包里拷 `models/Qwen3-ASR/Qwen3-ASR-1.7B/`（3 个文件，约 1.4 GB）到同样的位置。
 
-4. **从源码跑**：`python start_client.py`，会自己拉起识别引擎。DeepSeek 的 Key 写在根目录的 `.env`。自动测试用假麦克风：设环境变量 `CAPSWRITER_FAKE_MIC=<写着 wav 路径的文件>`。
+4. **从源码跑**：`python start_client.py`，会自己拉起识别引擎。DeepSeek 的 Key 在后台「设置」里填，存在根目录的 `.env`。自动测试用假麦克风：设环境变量 `CAPSWRITER_FAKE_MIC=<写着 wav 路径的文件>`。
 
 5. **打包**：
 
@@ -61,4 +61,4 @@ Windows 和 Mac 用同一份代码。和系统打交道的部分按 `sys.platfor
 
 - 没有用开发者证书签名（ad-hoc）：右键 →「打开」，或者在「系统设置 → 隐私与安全性」里点「仍要打开」。每次重新打包后，系统可能要重新授权。
 - 在「系统设置 → 隐私与安全性」里给 OpenType 开「辅助功能」「输入监控」，第一次说话时允许麦克风。「录屏」可选：开了胶囊的玻璃会实时透出背后的画面。
-- DeepSeek 的 Key 填在 `~/Library/Application Support/OpenType/.env`（第一次打开会生成这个文件）。
+- 大模型的 API Key（DeepSeek、豆包、元宝都行）：新手引导最后一步，或者左键点菜单栏图标打开后台 →「设置」，粘进「API Key」那一栏、保存，连通了马上生效。它存在 `~/Library/Application Support/OpenType/.env`（第一次打开会生成这个文件），也可以直接改这个文件，再重开 OpenType。

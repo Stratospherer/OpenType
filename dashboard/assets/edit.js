@@ -34,6 +34,7 @@ async function run(where, fn, done) {
 window.onLeaveView = () => {
   if (ED.cap) api('capture-cancel').catch(() => {});
   Object.assign(ED, { word: null, rule: null, preset: null, cap: null, list: null, reset: false, msg: null });
+  KB.st = null; KB.typed = null;
 };
 
 /* 换键：客户端拦下你按的下一个键（不交给软件、不开始录音），一次最多等 10 秒。
@@ -131,6 +132,9 @@ $('#insp').addEventListener('click', e => {
 
 /* 打开时先拿一份现在的设置（data.js 可能是上一次导出的，比如客户端刚重启） */
 if (EDIT) api('state').then(() => { if (!editing()) { renderTop(); renderInsp(true); } }).catch(() => {});
+
+/* API Key 那一栏（keybox.js）：粘贴 → 认是哪家、测连通 → 连通了才存；状态变了就重画右栏 */
+if (EDIT) KB.wire($('#insp'), () => DATA.settings.key || {}, () => { if (S.view === 'settings') redraw(); }, api);
 
 /* 打字速度、录音条数、自己写的整理风格：改完（回车或点别处）就存 */
 $('#insp').addEventListener('change', e => {

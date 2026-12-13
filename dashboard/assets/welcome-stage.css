@@ -243,3 +243,16 @@
 
 /* 「重新选中」在框的右下角：字别压到它 */
 .box:has(.resel) textarea { padding-bottom: 34px; }
+
+/* 完成：最后一步填 API Key（那一栏和后台「设置」里的一样，keybox.js；输入栏、状态的颜色在 base.css） */
+.wkey { margin-top: 14px; padding: 10px 14px 4px; border-radius: 14px; background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+[data-theme="light"] .wkey { background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px rgba(30, 32, 48, .08); }
+.wkey .wk-h { margin: 0 0 6px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.wkey .keyrow { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 30px; font-size: 12.5px; }
+.wkey .kl { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.wkey .btn { height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+  font-size: 12px; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.wkey .btn:hover { background: rgba(255, 255, 255, .12); }
+[data-theme="light"] .wkey .btn { border-color: rgba(30, 32, 48, .14); background: rgba(255, 255, 255, .8); }
+.wkey .lnk { justify-self: start; padding: 2px 0; border: 0; background: none; font-size: 12px; color: var(--ink-3); cursor: pointer; }
+.wkey .lnk:hover { color: var(--ink); }
