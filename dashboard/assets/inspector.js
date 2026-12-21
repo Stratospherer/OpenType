@@ -158,7 +158,8 @@ function settings() {
     <dl class="kv left set">${sc}<dt>放弃这次</dt><dd><kbd>${esc(keyName(s.cancel_key || 'esc'))}</kbd></dd><dt>选预设</dt><dd data-tip="录音时按"><kbd>←</kbd> <kbd>→</kbd></dd></dl>
     ${aiRows(s, `<span data-tip="${CPM_TIP}">${s.typing_cpm || 50} 字/分钟</span>`, keep)}
     ${s.llm ? `<div class="lab">整理风格</div><dl class="kv left set"><dt>默认风格</dt><dd>${esc(styleName(s.polish_style || ''))}</dd></dl>${boxRow(s)}` : ''}
-    <p class="note">从托盘「后台」打开，这里就能直接改。</p>`;
+    <p class="note">从托盘「后台」打开，这里就能直接改。</p>
+    ${window.UPD ? UPD.html() : ''}`;
   }
   // 换键：等你按新键的那一行亮着；按的键不能用，就在那一行下面说为什么，接着等（edit.js 的 capture）
   const cap = ED.cap, wait = slot => !!cap && cap.slot === slot;
@@ -178,7 +179,8 @@ function settings() {
     ${aiRows(s, `<input class="num" type="number" min="5" max="300" data-pref="typing_cpm" value="${s.typing_cpm || 50}" aria-label="打字速度" data-tip="${CPM_TIP}"> 字/分钟${slotMsg('cpm')}`,
       s.audio_keep < 0 ? keep : `保留最近 <input class="num" type="number" min="0" max="1000" data-pref="audio_keep" value="${s.audio_keep}" aria-label="录音留几条" data-tip="填 0 全部保留"> 条${slotMsg('keep')}`, keyRow(s))}
     ${s.llm ? styleRows(s.polish_style || '') : ''}
-    <div class="acts"><button class="btn" data-act="reset" data-tip="快捷键、预设、整理风格、打字速度和录音条数回到默认；热词和箱子不动">${ED.reset ? '再点一下：回到默认' : '回到默认设置'}</button>${slotMsg('prefs')}</div>`;
+    <div class="acts"><button class="btn" data-act="reset" data-tip="快捷键、预设、整理风格、打字速度和录音条数回到默认；热词和箱子不动">${ED.reset ? '再点一下：回到默认' : '回到默认设置'}</button>${slotMsg('prefs')}</div>
+    ${window.UPD ? UPD.html() : ''}`;
 }
 const CPM_TIP = '首页「比打字省下」按这个算';
 const slotMsg = where => `<span class="emsg" data-for="${where}" role="status"></span>`;   // 存好了 / 哪里不对，写在这（edit.js 的 say）

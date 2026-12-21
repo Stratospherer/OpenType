@@ -39,18 +39,12 @@ svg { flex: none; }
 .glass > * { position: relative; z-index: 1; }
 kbd { font: 500 11.5px var(--num); padding: 0 6px; border-radius: 5px; color: var(--ink); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); white-space: nowrap; }
 
-/* 品牌、引擎状态、深浅色按钮 */
+/* 品牌、引擎状态（检查更新的按钮在 update.css） */
 .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: .04em; color: var(--ink-2); white-space: nowrap; }
 .mark { display: block; width: 28px; height: 28px; flex: none; }   /* 和快捷方式同一个图标；1x/1.5x/2x 各一张，一个像素对一个像素 */
 .status { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 15px 0 13px; border-radius: 99px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
-.theme { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink-2); }
-.theme:hover { color: var(--ink); }
-.theme svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 /* 图标画的是点了以后换成什么：深色时是太阳（→ 浅色），浅色时是半黑半白（→ 黑白），黑白时是月亮（→ 深色） */
-.theme .half, .theme .moon, [data-theme="light"] .theme .sun { display: none; }
-[data-theme="light"] .theme .half, [data-look="mono"] .theme .moon { display: block; }
-[data-theme="light"][data-look="mono"] .theme .half { display: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* 悬停提示 */

@@ -15,6 +15,7 @@ from core.server.formatter import TextFormatter
 from config_server import ServerConfig as Config
 from core.tools.token_sync import sync_tokens_from_text
 from core.server.engines.base import EngineCapabilities
+from core.tools.context_echo import looks_like_echo, words_from_context
 from .audio import process_audio_task
 from . import logger
 
@@ -98,6 +99,18 @@ class TaskPipeline:
             stream.accept_waveform(task.samplerate, samples)
             temp = Config.asr_temperature if task.temperature is None else task.temperature   # 请求里带了（对比测试用）就按请求的
             self.recognizer.decode_stream(stream, context=task.context, language=task.language, temperature=temp)
+
+            # 模型偶尔会把上下文里的热词表整张念出来（这段音频没听清的时候）：去掉上下文把这段重认一次；
+            # 还念词表就当这段没认出来，绝不能把词表拼进结果（2026-12-20 出过：一段「Cumora 的」变成了整张 hot.txt）
+            echo_words = words_from_context(task.context)
+            if looks_like_echo(stream.result.text, echo_words):
+                logger.warning(f'模型念出了热词上下文，去掉上下文重认：{stream.result.text[:40]}…')
+                stream = self.recognizer.create_stream()
+                stream.accept_waveform(task.samplerate, samples)
+                self.recognizer.decode_stream(stream, context='', language=task.language, temperature=temp)
+                if looks_like_echo(stream.result.text, echo_words):
+                    logger.warning(f'没有上下文还是念词表，这段当没认出来：{stream.result.text[:40]}…')
+                    stream.result.text = ''
 
             # 更新基础时序
             result.time_start, result.time_submit = task.time_start, task.time_submit

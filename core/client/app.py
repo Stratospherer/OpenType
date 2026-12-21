@@ -34,6 +34,7 @@ from .learner import WordLearner
 from .hotclean import HotCleaner
 from .session import Sessions
 from .engine import EngineManager
+from .updater import Updater
 from .capsule import stop_capsule
 from core.tools.empty_working_set import empty_current_working_set
 from platform import system
@@ -78,6 +79,7 @@ class CapsWriterClient:
         self.hot_clean = HotCleaner(self)     # 每天查一遍自动学到的热词，学歪了的删掉（后台「热词」页能恢复）
         self.hot_clean.start()
         self.sessions = Sessions()      # 进行中的录音（每次录音一个 Session）
+        self.updater = Updater(self)    # 检查更新、下载更新包（后台「设置」最下面；侧栏左下角的图标有更新时变黄）
 
         # 初始化各管理器
         self.engine = EngineManager(self.base_dir)

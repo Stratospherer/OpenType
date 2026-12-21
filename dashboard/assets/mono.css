@@ -20,7 +20,7 @@
 [data-look="mono"] .side.glass { border-radius: 0; background: var(--side-bg); border-width: 0 1px 0 0; }
 [data-look="mono"] .pg .insp-w.glass { border-color: transparent; }          /* 热词 / 预设 / 设置页：右栏铺满，不要框 */
 [data-look="mono"] .page { padding: var(--gap) calc(var(--gap) + 4px); }
-[data-look="mono"] .nav:hover, [data-look="mono"] .side .theme:hover { background: rgba(0, 0, 0, .04); }
+[data-look="mono"] .nav:hover, [data-look="mono"] .side .upd:hover { background: rgba(0, 0, 0, .04); }
 [data-look="mono"] .nav.on { background: rgba(0, 0, 0, .07); box-shadow: none; font-weight: 500; }
 
 /* 字：标题、数字用实一点的字重，正文不用细体 */

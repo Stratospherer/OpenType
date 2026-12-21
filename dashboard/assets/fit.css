@@ -14,9 +14,9 @@
   .side-f { justify-items: center; }
   .side .status { width: 38px; padding: 0; justify-content: center; } .side .status .st { display: none; }   /* 只留绿点，悬停看全文 */
   .side-b { flex-direction: column; } .side-b .nav { flex: none; }
-  .side .theme { width: 38px; height: 34px; }
+  .side .upd { width: 38px; height: 34px; }
 }
-@media (max-width: 440px) { :root { --side: 46px; --gap: 6px; } .nav, .side .status, .side .theme { width: 34px; } }
+@media (max-width: 440px) { :root { --side: 46px; --gap: 6px; } .nav, .side .status, .side .upd { width: 34px; } }
 
 /* 说过的话 */
 @container page (min-width: 1160px) { .main { grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); } }
@@ -56,7 +56,7 @@
   .insp { padding-top: 14px; } .lab { margin-top: 14px; }
 }
 @media (max-height: 420px) {
-  .side .brand, .side .status { display: none; } .nav, .side .theme { height: 28px; } .side-f { padding-top: 6px; gap: 2px; }   /* 侧栏：只留按钮 */
+  .side .brand, .side .status { display: none; } .nav, .side .upd { height: 28px; } .side-f { padding-top: 6px; gap: 2px; }   /* 侧栏：只留按钮 */
   .main > .left .pgh h2 { display: none; }
   .row { height: 30px; } .list .day { padding: 5px 16px 3px; }
   .tl-days { display: none; } .tl { padding-top: 5px; padding-bottom: 6px; } .tl-track { height: 24px; }

@@ -18,9 +18,7 @@
 .side .status .st { overflow: hidden; text-overflow: ellipsis; }
 .side-b { display: flex; align-items: center; gap: 4px; }
 .side-b .nav { flex: 1; min-width: 0; }
-.side .theme { flex: none; width: 30px; height: 30px; border-radius: 8px; background: none; }
-.side .theme:hover { background: rgba(255, 255, 255, .04); }
-.nav:focus-visible, .chip:focus-visible, .btn:focus-visible, .seg button:focus-visible, .theme:focus-visible, .x:focus-visible, .list:focus-visible,
+.nav:focus-visible, .chip:focus-visible, .btn:focus-visible, .seg button:focus-visible, .upd:focus-visible, .x:focus-visible, .list:focus-visible,
   .hc-c:focus-visible, .hr-all:focus-visible, .hr-l .row:focus-visible { outline: 2px solid var(--ink-3); outline-offset: 2px; }
 
 /* 一页：首页 / 说过的话（+ 热词、改写预设、设置）/ 整理风格 叠在同一格里，只显示一个。它是尺寸容器：页面按自己多宽来收（fit.css 的 @container page） */

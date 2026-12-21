@@ -17,6 +17,10 @@
 from .console import hide_own_console
 hide_own_console()
 
+# 第二件事：有等着装的更新就先换文件，换完重新启动（core/update_boot.py；上次换的新版本没起来就退回旧版本）
+from core import update_boot
+update_boot.run()
+
 from config_client import ClientConfig as Config
 from core.logger import get_logger, setup_logger
 

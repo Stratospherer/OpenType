@@ -58,6 +58,7 @@ function renderTop() {
   $('#n-words').textContent = DATA.hotwords.length;
   $('#n-presets').textContent = (St.presets || []).length;
   if ($('#sv')?.hidden !== false) $('#n-boxes').textContent = (St.polish_profiles || []).length || '';   // 整理风格开着时由 styles.js 管
+  window.UPD?.fromData();                             // 侧栏左下角的检查更新（update.js）
 }
 
 /* ---------- 换页面：首页 / 说过的话 / 热词 / 整理风格 / 改写预设 / 设置 ---------- */

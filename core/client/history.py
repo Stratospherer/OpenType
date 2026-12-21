@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from config_client import BASE_DIR, ClientConfig as Config, __version__
+from core.version import VERSION as APP_VERSION
 from . import logger
 from .appinfo import AppRegistry
 
@@ -174,6 +175,8 @@ class HistoryStore:
             'key': key_status(role.provider if role and role.module_name else ''), 'home': str(BASE_DIR),
             'llm_provider': role.provider if role and role.module_name else '',     # 读不到 default.py 时是个空的配置，别当成 Ollama
             'llm_name': seen(role) if role and role.enabled else '',                # 接口回复里说的模型名；还没回过就是空的，后台就不显示模型名
+            'app_version': APP_VERSION,
+            'update': self.app.updater.status() if getattr(self.app, 'updater', None) else None,   # 检查更新（core/client/updater.py）
         }
 
     def export(self) -> None:

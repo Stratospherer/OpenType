@@ -1,0 +1,116 @@
+/* 检查更新（update.js）：侧栏左下角的图标 + 设置页最下面的「更新」。黄色只在有新版本、下载、下好了的时候出现 */
+:root { --upd: #f2c94c; --upd-glow: rgba(242, 201, 76, .45); }
+[data-theme="light"] { --upd: #c98a00; --upd-glow: rgba(201, 138, 0, .28); }
+[data-look="mono"] { --upd: #ca8a04; --upd-glow: transparent; }
+
+/* ---------- 侧栏的图标：一圈转着的箭头 + 里面一个往上的箭头；下载时圈变成进度 ---------- */
+.upd { position: relative; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: none; color: var(--ok); }
+.side .upd { flex: none; width: 30px; height: 30px; border-radius: 8px; }
+.side .upd:hover { background: rgba(255, 255, 255, .04); }
+[data-theme="light"] .side .upd:hover { background: rgba(0, 0, 0, .04); }
+.upd svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transition: filter .4s; }
+.upd .spin { transform-origin: 12px 12px; transition: transform .8s var(--ease); }
+.upd:hover .spin { transform: rotate(200deg); }
+.upd .arrow { transition: transform .5s var(--ease); }
+.upd:hover .arrow { transform: translateY(-1.5px); }
+.upd .track, .upd .prog { opacity: 0; transition: opacity .3s; }
+.upd .prog { stroke-dasharray: 47.12; stroke-dashoffset: calc(47.12 * (1 - var(--p, 0))); transform: rotate(-90deg); transform-origin: 12px 12px; }
+.upd .track { stroke-opacity: .22; }
+.upd[data-u="new"], .upd[data-u="dl"], .upd[data-u="ready"] { color: var(--upd); }
+.upd[data-u="new"] svg, .upd[data-u="ready"] svg { filter: drop-shadow(0 0 5px var(--upd-glow)); }
+.upd[data-u="dl"] .spin { opacity: 0; }
+.upd[data-u="dl"] .track, .upd[data-u="dl"] .prog { opacity: 1; }
+.upd[data-u="dl"] .arrow { animation: upd-bob 1.2s ease-in-out infinite; }
+.upd[data-u="busy"] .spin { animation: upd-spin 1s linear infinite; }
+.upd .dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--upd); transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+.upd .dot::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid var(--upd); opacity: 0; }
+.upd[data-u="new"] .dot, .upd[data-u="ready"] .dot { transform: scale(1); }
+.upd[data-u="new"] .dot::after, .upd[data-u="ready"] .dot::after { animation: upd-ping 2.6s ease-out infinite; }
+@keyframes upd-spin { to { transform: rotate(360deg); } }
+@keyframes upd-bob { 50% { transform: translateY(-1.6px); } }
+@keyframes upd-ping { 0% { transform: scale(.6); opacity: .9; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
+
+/* ---------- 设置页的「更新」 ---------- */
+.upd-sec { position: relative; margin-top: 4px; padding-bottom: 6px; border-radius: 14px; }
+.upd-sec .lab { display: flex; align-items: center; justify-content: space-between; }
+.insp.drawn > .upd-sec.calm { animation: none; }                         /* 状态变了只重画这一块：不跟着右栏整页浮上来 */
+.upd-sec.calm .ua { animation: upd-in .35s var(--ease) both; }
+@keyframes upd-in { from { opacity: 0; transform: translateY(3px); } }
+.upd-sec .lab .btn { letter-spacing: 0; font-weight: 400; }
+.uerr { color: #f0a796; font-size: 12px; }
+[data-theme="light"] .uerr { color: #c0432c; } [data-look="mono"] .uerr { color: #dc2626; }
+.uhint { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.uhint.slow { color: var(--upd); }
+/* 「当前版本」下的一行状态：已是最新 / 正在检查 / 检查更新失败。和上面的版本号左对齐（.kv.set 的 64px + 8px） */
+.ustat { display: flex; align-items: center; gap: 7px; min-height: 26px; margin: 4px 0 0; padding-left: 72px; font-size: 12.5px; color: var(--ink-3); }
+.ustat .uck { width: 15px; height: 15px; }
+.ustat.ok { color: var(--ok); }
+.ustat.bad { color: #f0a796; }
+[data-theme="light"] .ustat.bad { color: #c0432c; }
+[data-look="mono"] .ustat.bad { color: #dc2626; }
+.ustat .usub { margin-left: 4px; font-size: 11.5px; color: var(--ink-3); }
+.uhint.uerrp { margin-top: -2px; padding-left: 94px; }
+.ujust { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; font-size: 12.5px; }
+.ujust.ok { color: var(--ok); }
+.ujust.bad { display: block; color: #f0a796; }
+.ujust.bad p { margin: 0; }
+.ujust.bad .uhint { margin-top: 2px; }
+[data-theme="light"] .ujust.bad { color: #c0432c; }
+.uck { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.uc { margin-top: 12px; padding: 14px 16px 16px; border-radius: 16px; overflow: hidden; }
+.uc h4 { margin: 0 0 10px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.uc h4 .utag { margin-left: 8px; padding: 0 8px; border-radius: 99px; font-size: 11px; font-weight: 400; line-height: 18px; color: var(--upd); background: color-mix(in srgb, var(--upd) 14%, transparent); }
+.ua { display: flex; flex-direction: column; gap: 9px; }
+.urow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.urow .btn.pri { height: 32px; padding: 0 18px; border-radius: 10px; font-size: 13px; }
+.ust { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); }
+.ust.ok { color: var(--ok); }
+/* 下好了：一道光扫过这张卡片 */
+.uc.won::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .16) 48%, rgba(255, 255, 255, .26) 50%, transparent 66%);
+  transform: translateX(-110%); animation: upd-sweep 1.2s var(--ease) .15s forwards; }
+[data-theme="light"] .uc.won::after { background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .7) 50%, transparent 66%); }
+@keyframes upd-sweep { to { transform: translateX(110%); } }
+.uc.won .uck { animation: upd-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes upd-pop { from { transform: scale(.3); opacity: 0; } }
+
+/* 进度条：玻璃槽 + 往前走的光 + 最前面一颗亮点；找下载地址时是一小段光来回跑；下好了变绿 */
+.ubar { position: relative; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .05); }
+.ubar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: max(8px, calc(var(--p, 0) * 100%)); border-radius: inherit; overflow: hidden;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .86)); box-shadow: 0 0 14px rgba(255, 255, 255, .22); transition: background .6s, box-shadow .6s; }
+.ubar .sheen { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95) 50%, transparent) no-repeat;
+  background-size: 34% 100%; background-position: -60% 0; animation: upd-sheen 1.7s ease-in-out infinite; }
+.ubar .head { position: absolute; top: 50%; left: max(4px, calc(var(--p, 0) * 100% - 4px)); width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #fff 0 22%, rgba(255, 255, 255, .55) 38%, transparent); animation: upd-glow 1.4s ease-in-out infinite; }
+.ubar[data-ph="seek"] .fill { width: 30%; animation: upd-seek 1.25s cubic-bezier(.5, 0, .5, 1) infinite alternate; }
+.ubar[data-ph="seek"] .head, .ubar[data-ph="stop"] .head, .ubar[data-ph="done"] .head { display: none; }
+.ubar[data-ph="stop"] .fill { background: rgba(255, 255, 255, .32); box-shadow: none; }
+.ubar[data-ph="stop"] .sheen, .ubar[data-ph="done"] .sheen { display: none; }
+.ubar[data-ph="done"] .fill { background: var(--ok); box-shadow: 0 0 16px color-mix(in srgb, var(--ok) 55%, transparent); }
+@keyframes upd-sheen { to { background-position: 160% 0; } }
+@keyframes upd-glow { 50% { transform: scale(1.25); opacity: .75; } }
+@keyframes upd-seek { from { left: 0; } to { left: 70%; } }
+.umeta { display: flex; align-items: baseline; gap: 12px; font-size: 12px; color: var(--ink-3); font-family: var(--num); font-variant-numeric: tabular-nums; }
+.umeta .pct { min-width: 46px; font-size: 22px; font-weight: 500; line-height: 1; color: var(--ink); }
+.umeta .pct small { margin-left: 1px; font-size: 12px; color: var(--ink-3); }
+.umeta .lnk { margin-left: auto; }
+
+/* 亮色：槽和填充都换成墨色，光是白的 */
+[data-theme="light"] .ubar { background: rgba(23, 23, 27, .07); box-shadow: inset 0 1px 2px rgba(23, 23, 27, .12); }
+[data-theme="light"] .ubar .fill { background: linear-gradient(90deg, rgba(23, 23, 27, .55), #17171b); box-shadow: 0 3px 10px rgba(23, 23, 27, .18); }
+[data-theme="light"] .ubar .sheen { background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55) 50%, transparent); }
+[data-theme="light"] .ubar .head { background: radial-gradient(closest-side, #fff 0 24%, rgba(255, 255, 255, .0) 30%), radial-gradient(closest-side, rgba(23, 23, 27, .25) 30%, transparent 60%); }
+[data-theme="light"] .ubar[data-ph="stop"] .fill { background: rgba(23, 23, 27, .28); }
+[data-theme="light"] .ubar[data-ph="done"] .fill, [data-look="mono"] .ubar[data-ph="done"] .fill { background: var(--ok); box-shadow: 0 2px 10px color-mix(in srgb, var(--ok) 35%, transparent); }
+/* 黑白：平的，不发光 */
+[data-look="mono"] .ubar { background: #ececec; box-shadow: none; }
+[data-look="mono"] .ubar .fill { background: #171717; box-shadow: none; }
+[data-look="mono"] .ubar .head, [data-look="mono"] .upd .dot::after { display: none; }
+[data-look="mono"] .ubar[data-ph="done"] .fill { box-shadow: none; }
+[data-look="mono"] .uc.won::after { display: none; }
+[data-look="mono"] .uc { border: 1px solid #e5e5e5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .upd *, .ubar *, .uc::after { animation: none !important; transition: none !important; }
+}

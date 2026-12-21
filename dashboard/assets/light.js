@@ -25,13 +25,9 @@ function apply() {
   });
 }
 
-/* 外观：深色 / 浅色 / 黑白。设置里点一块换；侧栏底下的按钮按这个顺序轮着换。新的从点的地方一圈铺开 */
+/* 外观：深色 / 浅色 / 黑白。设置里点一块换（侧栏底下原来轮着换的按钮，现在是检查更新：update.js）。新的从点的地方一圈铺开 */
 const LOOKS = ['dark', 'light', 'mono'], LOOK_NAME = { dark: '深色', light: '浅色', mono: '黑白' };
 const look = () => document.documentElement.dataset.look === 'mono' ? 'mono' : document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-function lookTip() {
-  const now = look(), next = LOOKS[(LOOKS.indexOf(now) + 1) % LOOKS.length], t = `外观：${LOOK_NAME[now]} · 点一下换成${LOOK_NAME[next]}`;
-  $('#theme').dataset.tip = t; $('#theme').setAttribute('aria-label', t);
-}
 function setLook(next, e) {
   if (!LOOKS.includes(next) || next === look()) return;
   const flip = () => {
@@ -39,7 +35,7 @@ function setLook(next, e) {
     h.dataset.theme = next === 'dark' ? 'dark' : 'light';
     if (next === 'mono') h.dataset.look = 'mono'; else delete h.dataset.look;
     try { localStorage.setItem('cw-theme', next); } catch {}
-    lookTip(); bump();
+    bump();
     if (S.view === 'settings') renderInsp(true);           // 设置里那三块：换选中的那块
   };
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
@@ -50,15 +46,13 @@ function setLook(next, e) {
     { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
     { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' }));
 }
-$('#theme').addEventListener('click', e => setLook(LOOKS[(LOOKS.indexOf(look()) + 1) % LOOKS.length], e));
 $('#insp').addEventListener('click', e => { const b = e.target.closest('[data-set-look]'); if (b) setLook(b.dataset.setLook, e); });
-lookTip();
 
 /* 悬停提示：任何带 data-tip 的东西 */
 const tip = $('#tip');
 document.addEventListener('pointerover', e => {
   let el = e.target.closest('[data-tip]');
-  if (el && el.closest('.side') && !railed() && !el.matches('.theme')) el = null;   // 侧栏写着字的时候不用提示；只剩图标时才提示（换外观的按钮一直只有图标）
+  if (el && el.closest('.side') && !railed() && !el.matches('.upd')) el = null;   // 侧栏写着字的时候不用提示；只剩图标时才提示（检查更新的按钮一直只有图标）
   if (!el) { tip.classList.remove('show'); return; }
   tip.textContent = el.dataset.tip;
   const r = el.getBoundingClientRect();

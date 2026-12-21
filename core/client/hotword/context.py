@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import re
 
+from core.tools.context_echo import looks_like_echo     # 和识别服务端共用（core/tools/context_echo.py）
+
 # 说法实测过两种：这种「只在读音对得上时才用」比「可能会提到这些词」多认对一个（千问三 → Qwen3），普通句子一样不乱改
 PREFIX = '下面是用户常用的专有名词，只在读音确实对得上时用这些写法，其余照听到的原样转写：'
 MAX_WORDS = 80               # 词太多会拖慢识别、也会分散模型的注意力
@@ -43,21 +45,6 @@ def context_words(hot_text: str) -> list:
             seen.add(word.lower())
             words.append(word)
     return words[-MAX_WORDS:]                # 超过上限时留后面的（自动学到的词在文件末尾）
-
-
-def looks_like_echo(text: str, words) -> bool:
-    """
-    识别结果是不是模型把上下文里的词表念了一遍（没人说话、只给了上下文时会这样）：
-    出现了 3 个以上表里的词，去掉这些词和标点后几乎什么都不剩
-    """
-    if not text or not words:
-        return False
-    rest, hits = text, 0
-    for w in sorted(words, key=len, reverse=True):          # 长的先去：Claude Code 不会被 Claude 拆开
-        if w in rest:
-            hits += 1
-            rest = rest.replace(w, '')
-    return hits >= 3 and len(re.sub(r'[\W_]+', '', rest)) < 4
 
 
 def build_context(words, extra: str = '') -> str:

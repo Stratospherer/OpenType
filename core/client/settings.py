@@ -340,8 +340,10 @@ class SettingsEditor:
         self.hot, self.rule = self.base / 'hot.txt', self.base / 'hot-rule.txt'
 
     ACTIONS = ('state', 'word', 'word-del', 'rule', 'rule-del', 'presets', 'keys', 'capture', 'capture-cancel', 'prefs', 'reset',
-               'live', 'welcome', 'open-dash', 'practice', 'profiles', 'tray', 'apps', 'hot-restore', 'tone', 'key', 'key-test')
-    READ_ONLY = ('state', 'capture', 'capture-cancel', 'live', 'welcome', 'open-dash', 'practice', 'apps', 'tone', 'key-test')
+               'live', 'welcome', 'open-dash', 'practice', 'profiles', 'tray', 'apps', 'hot-restore', 'tone', 'key', 'key-test',
+               'update', 'update-check', 'update-start', 'update-cancel', 'update-apply', 'update-page')
+    READ_ONLY = ('state', 'capture', 'capture-cancel', 'live', 'welcome', 'open-dash', 'practice', 'apps', 'tone', 'key-test',
+                 'update', 'update-check', 'update-start', 'update-cancel', 'update-apply', 'update-page')
 
     def handle(self, action: str, body: dict) -> dict:
         if action not in self.ACTIONS:
@@ -415,6 +417,46 @@ class SettingsEditor:
             logger.warning(f'新手引导：按箱子整理失败: {e}')
             raise Invalid('连不上 DeepSeek，等一下再试')
         return {'outs': outs}
+
+    # ---------- 检查更新（core/client/updater.py）：下载时后台每 0.3 秒来问一次进度 ----------
+    def _upd(self):
+        u = getattr(self.app, 'updater', None)
+        if not u:
+            raise Invalid('这个版本不能在后台里更新')
+        return u
+
+    def do_update(self, b):
+        return self._upd().status()
+
+    def do_update_check(self, b):
+        u = self._upd()
+        u.check_async()
+        return {**u.status(), 'checking': True}
+
+    def do_update_start(self, b):
+        u = self._upd()
+        try:
+            u.start_download()
+        except RuntimeError as e:
+            raise Invalid(str(e))
+        return u.status()
+
+    def do_update_cancel(self, b):
+        u = self._upd()
+        u.cancel()
+        return u.status()
+
+    def do_update_apply(self, b):
+        u = self._upd()
+        try:
+            u.apply()
+        except RuntimeError as e:
+            raise Invalid(str(e))
+        return u.status()
+
+    def do_update_page(self, b):
+        self._upd().open_page()
+        return {}
 
     def do_key(self, b):
         """后台「设置」、新手引导最后一步里粘贴的 API Key：认出是哪家，真的连一次，连通了才存（.env 里那一行；

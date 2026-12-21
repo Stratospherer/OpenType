@@ -46,6 +46,7 @@ class MicRunner:
         self.app.llm.start()
         self.app.dash.start()
         self.app.dash_icon.start()
+        self.app.updater.start()
 
         # 6. 启动时清理一次旧录音，并刷新后台数据（删掉的录音不再显示播放按钮）
         if Config.save_audio:
@@ -53,6 +54,10 @@ class MicRunner:
             prune_recordings(getattr(Config, 'audio_keep', 0))
         import threading
         threading.Thread(target=self.app.history.export, name='HistoryExport', daemon=True).start()
+
+        # 7. 都起来了：要是刚换上新版本，就算更新成功（不然 core/update_boot.py 会退回旧版本）
+        from core.update_boot import mark_ok
+        mark_ok()
 
     async def run(self):
         """麦克风模式主入口"""
